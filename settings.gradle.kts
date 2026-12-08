@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "GTZI-TOOLS-OSS"
+rootProject.name = "GZI-TOOLS-OSS"
 include(":app")
