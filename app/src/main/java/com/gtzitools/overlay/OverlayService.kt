@@ -1,4 +1,4 @@
-package com.gtzitools.overlay
+package com.gzitools.overlay
 
 import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
