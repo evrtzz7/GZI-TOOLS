@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.gtzitools"
+    package="com.gzitools"
     android:versionCode="6"
     android:versionName="2.1.2-oss">
 
@@ -29,12 +29,12 @@
         android:allowBackup="false"
         android:extractNativeLibs="false"
         android:icon="@mipmap/ic_launcher"
-        android:label="GTZI TOOLS"
+        android:label="GZI TOOLS"
         android:roundIcon="@mipmap/ic_launcher"
-        android:theme="@style/Theme.GTZI">
+        android:theme="@style/Theme.GZI">
 
         <activity
-            android:name="com.gtzitools.ui.MainActivity"
+            android:name="com.gzitools.ui.MainActivity"
             android:exported="true"
             android:screenOrientation="portrait">
             <intent-filter>
@@ -44,18 +44,18 @@
         </activity>
 
         <activity
-            android:name="com.gtzitools.ui.OnboardActivity"
+            android:name="com.gzitools.ui.OnboardActivity"
             android:exported="false"
             android:screenOrientation="portrait" />
 
         <activity
-            android:name="com.gtzitools.ui.GameSpaceActivity"
+            android:name="com.gzitools.ui.GameSpaceActivity"
             android:configChanges="screenSize|orientation|keyboardHidden"
             android:exported="false"
             android:screenOrientation="sensorLandscape" />
 
         <service
-            android:name="com.gtzitools.overlay.OverlayService"
+            android:name="com.gzitools.overlay.OverlayService"
             android:exported="false"
             android:foregroundServiceType="specialUse">
             <property
