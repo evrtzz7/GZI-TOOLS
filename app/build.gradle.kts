@@ -4,11 +4,11 @@ plugins {
 }
 
 android {
-    namespace = "com.gtzitools"
+    namespace = "com.gzitools"
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "com.gtzitools"
+        applicationId = "com.gzitools"
         minSdk = 26
         targetSdk = 34
         versionCode = 6
