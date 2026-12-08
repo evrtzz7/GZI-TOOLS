@@ -53,12 +53,12 @@ cp "$BUILD/base.apk" "$BUILD/unsigned.apk"
 (cd "$BUILD/dex" && zip -q -j "$BUILD/unsigned.apk" classes*.dex)
 
 KS="$BUILD/oss-debug.jks"
-keytool -genkeypair -v -keystore "$KS" -storepass gtzitools -keypass gtzitools \
-  -alias gtzitools -keyalg RSA -keysize 2048 -validity 10000 \
-  -dname "CN=GTZI TOOLS OSS, O=OpenSource, C=BR" >/dev/null 2>&1
+keytool -genkeypair -v -keystore "$KS" -storepass gzitools -keypass gzitools \
+  -alias gzitools -keyalg RSA -keysize 2048 -validity 10000 \
+  -dname "CN=GZI TOOLS OSS, O=OpenSource, C=BR" >/dev/null 2>&1
 
-OUT_APK="$BUILD/out/GTZI-TOOLS-v2.1.2-oss.apk"
-apksigner sign --ks "$KS" --ks-pass pass:gtzitools --key-pass pass:gtzitools \
+OUT_APK="$BUILD/out/GZI-TOOLS-v2.1.2-oss.apk"
+apksigner sign --ks "$KS" --ks-pass pass:gzitools --key-pass pass:gzitools \
   --ks-key-alias gtzitools --out "$OUT_APK" "$BUILD/unsigned.apk"
 
 apksigner verify --print-certs "$OUT_APK"
