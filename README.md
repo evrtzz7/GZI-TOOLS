@@ -1,4 +1,4 @@
-# GZI TOOLS (Open Source Edition)
+# GTZI TOOLS (Open Source Edition)
 
 Utilitário open source em Kotlin para Android voltado a ajuste gráfico, taxa de atualização, resolução/DPI, sensibilidade, mira flutuante e monitoramento de FPS/CPU em tempo real via **Shizuku**.
 
