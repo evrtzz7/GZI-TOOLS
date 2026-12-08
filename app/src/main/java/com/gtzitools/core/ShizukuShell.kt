@@ -1,4 +1,4 @@
-package com.gtzitools.core
+package com.gzitools.core
 
 import android.content.Context
 import android.content.pm.PackageManager
