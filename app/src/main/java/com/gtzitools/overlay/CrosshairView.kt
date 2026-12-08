@@ -124,11 +124,11 @@ class CrosshairView(ctx: Context) : View(ctx) {
     companion object {
         const val BUILTIN = 8
         val COLORS = intArrayOf(
-            Color.parseColor("#39FF88"),
-            Color.parseColor("#FF3B3B"),
+            Color.parseColor("#39FF88"),   // verde neon
+            Color.parseColor("#FF3B5C"),   // vermelho neon
+            Color.parseColor("#FF3B3B"),   // vermelho puro
             Color.WHITE,
-            Color.parseColor("#FFE24D"),
-            Color.parseColor("#38E8FF")
+            Color.parseColor("#FFE24D")    // amarelo
         )
     }
 }

@@ -25,19 +25,26 @@ import android.widget.TextView
 import com.gtzitools.R
 
 object Pal {
-    val BG = Color.parseColor("#040907")
-    val CARD = Color.parseColor("#0A1510")
-    val CARD2 = Color.parseColor("#102119")
-    val LINE = Color.parseColor("#1B392B")
-    val GREEN = Color.parseColor("#39FF88")
+    // --- Paleta: preto + verde neon + vermelho neon ---
+    val BG = Color.parseColor("#050505")        // preto quase puro
+    val CARD = Color.parseColor("#0F0A0A")      // preto com leve tom vermelho
+    val CARD2 = Color.parseColor("#1A0F0F")     // card secundario
+    val LINE = Color.parseColor("#331A1A")      // linha vermelho-escura
+    val GREEN = Color.parseColor("#39FF88")     // verde neon (primario)
     val GREEN_SOFT = Color.argb(28, 57, 255, 136)
-    val GREEN_D = Color.parseColor("#12703E")
-    val ON_GREEN = Color.parseColor("#02160B")
-    val TEXT = Color.parseColor("#ECFDF3")
-    val MUTED = Color.parseColor("#85A996")
-    val WARN = Color.parseColor("#FFC24D")
-    val BAD = Color.parseColor("#FF6B6B")
-    val CYAN = Color.parseColor("#38E8FF")
+    val GREEN_D = Color.parseColor("#12703E")   // verde escuro
+    val ON_GREEN = Color.parseColor("#02160B")  // texto sobre verde
+    val RED = Color.parseColor("#FF3B5C")       // vermelho neon (secundario)
+    val RED_SOFT = Color.argb(28, 255, 59, 92)
+    val RED_D = Color.parseColor("#701227")     // vermelho escuro
+    val ON_RED = Color.parseColor("#160208")    // texto sobre vermelho
+    val TEXT = Color.parseColor("#F5ECEC")      // branco quente
+    val MUTED = Color.parseColor("#A08585")     // cinza rosado
+    val WARN = Color.parseColor("#FFC24D")      // amarelo (avisos)
+    val BAD = Color.parseColor("#FF3B3B")       // vermelho erro
+    // Alias legado: CYAN agora aponta para vermelho neon para manter combabilidade
+    // com chamadas existentes (badges, glows). Atualizado para a paleta nova.
+    val CYAN = RED
 }
 
 const val MATCH = -1
@@ -86,7 +93,7 @@ fun chamferOutline(cut: Float, diag: Boolean): ViewOutlineProvider =
 class ChamferBg(
     private val cut: Float,
     private val sw: Float,
-    fillColor: Int = Color.argb(236, 5, 16, 11),
+    fillColor: Int = Color.argb(236, 14, 6, 6),
     private val strokeColor: Int = Pal.GREEN,
     private val glowOn: Boolean = true,
     private val diag: Boolean = false
@@ -150,7 +157,7 @@ class GridBg(ctx: Context) : View(ctx) {
         )
         glow2.shader = RadialGradient(
             0f, hf, wf * 0.72f,
-            Color.argb(38, 56, 232, 255), 0, Shader.TileMode.CLAMP
+            Color.argb(38, 255, 59, 92), 0, Shader.TileMode.CLAMP   // vermelho neon
         )
     }
 

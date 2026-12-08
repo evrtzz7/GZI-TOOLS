@@ -11,8 +11,8 @@ android {
         applicationId = "com.gtzitools"
         minSdk = 26
         targetSdk = 34
-        versionCode = 5
-        versionName = "2.1.1-oss"
+        versionCode = 6
+        versionName = "2.1.2-oss"
     }
 
     buildTypes {

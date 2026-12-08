@@ -33,11 +33,11 @@ class HexTile(
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val ln = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        color = Pal.GREEN
+        color = Pal.RED      // contorno vermelho neon
     }
     private val glow = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        color = Color.argb(90, 57, 255, 136)
+        color = Color.argb(90, 255, 59, 92)   // glow vermelho neon
     }
     private val gp = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textAlign = Paint.Align.CENTER
@@ -74,7 +74,7 @@ class HexTile(
         path.lineTo(cx - r / 2f, cy + hh)
         path.close()
 
-        fill.color = if (lit) Color.argb(255, 15, 107, 58) else Pal.CARD2
+        fill.color = if (lit) Color.argb(255, 107, 15, 32) else Pal.CARD2   // vermelho escuro aceso
         c.drawPath(path, fill)
 
         if (lit) {

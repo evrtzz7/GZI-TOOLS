@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="bg">#040907</color>
+    <color name="bg">#050505</color>
+    <color name="green_neon">#39FF88</color>
+    <color name="red_neon">#FF3B5C</color>
 </resources>

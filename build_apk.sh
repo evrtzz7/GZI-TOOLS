@@ -26,8 +26,8 @@ aapt2 link \
   --java "$BUILD/gen" \
   --min-sdk-version 26 \
   --target-sdk-version 34 \
-  --version-code 5 \
-  --version-name "2.1.1-oss" \
+  --version-code 6 \
+  --version-name "2.1.2-oss" \
   "$BUILD/res.zip"
 
 echo "[3/6] Compiling generated R.java..."
@@ -57,7 +57,7 @@ keytool -genkeypair -v -keystore "$KS" -storepass gtzitools -keypass gtzitools \
   -alias gtzitools -keyalg RSA -keysize 2048 -validity 10000 \
   -dname "CN=GTZI TOOLS OSS, O=OpenSource, C=BR" >/dev/null 2>&1
 
-OUT_APK="$BUILD/out/GTZI-TOOLS-v2.1.1-oss.apk"
+OUT_APK="$BUILD/out/GTZI-TOOLS-v2.1.2-oss.apk"
 apksigner sign --ks "$KS" --ks-pass pass:gtzitools --key-pass pass:gtzitools \
   --ks-key-alias gtzitools --out "$OUT_APK" "$BUILD/unsigned.apk"
 

@@ -87,7 +87,7 @@ class MainActivity : Activity() {
 
         val titleBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         titleBox.add(tx("GTZI TOOLS", 22f, Pal.TEXT, true).apply { letterSpacing = 0.16f })
-        titleBox.add(tx("OPEN SOURCE  //  v2.1.0", 9f, Pal.GREEN, true).apply {
+        titleBox.add(tx("OPEN SOURCE  //  v2.1.2", 9f, Pal.GREEN, true).apply {
             letterSpacing = 0.18f
         }, t = 2)
         header.add(titleBox, w = 0, weight = 1f, l = 12)
@@ -105,7 +105,7 @@ class MainActivity : Activity() {
             background = ChamferBg(
                 dp(20).toFloat(),
                 dp(1).toFloat(),
-                Color.argb(235, 8, 22, 16),
+                Color.argb(235, 14, 6, 6),   // hero card: preto rosado
                 Pal.GREEN,
                 glowOn = true,
                 diag = true
@@ -269,7 +269,7 @@ class MainActivity : Activity() {
         val scrim = View(this).apply {
             background = GradientDrawable(
                 GradientDrawable.Orientation.LEFT_RIGHT,
-                intArrayOf(Color.argb(242, 4, 10, 7), Color.argb(175, 4, 10, 7), Color.argb(40, 4, 10, 7))
+                intArrayOf(Color.argb(242, 7, 4, 10), Color.argb(175, 7, 4, 10), Color.argb(40, 7, 4, 10))
             )
         }
         cardFrame.addView(scrim, FrameLayout.LayoutParams(MATCH, MATCH))
@@ -295,10 +295,10 @@ class MainActivity : Activity() {
             badges.add(pill("BURIK · ${Engine.BURIK[store.burikLv(pkg)]}"), w = WRAP, r = 6)
         }
         if (store.sensiOn) {
-            badges.add(pill("SENSI", Pal.CYAN, Color.argb(28, 56, 232, 255)), w = WRAP, r = 6)
+            badges.add(pill("SENSI", Pal.RED, Pal.RED_SOFT), w = WRAP, r = 6)
         }
         if (store.overlayOn) {
-            badges.add(pill("PAINEL", Pal.TEXT, Color.argb(24, 236, 253, 243)), w = WRAP)
+            badges.add(pill("PAINEL", Pal.TEXT, Color.argb(24, 245, 236, 236)), w = WRAP)
         }
         if (badges.childCount > 0) {
             body.add(badges, t = 10)
@@ -453,7 +453,7 @@ class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(20), dp(14), dp(20), dp(10))
         }
-        box.add(tx("GTZI TOOLS v2.1.1-oss", 15f, Pal.GREEN, true))
+        box.add(tx("GTZI TOOLS v2.1.2-oss", 15f, Pal.GREEN, true))
         box.add(
             tx("Projeto Open Source sob Licença MIT. Código limpo, sem gateways de pagamento, sem telemetria.", 12f, Pal.MUTED),
             t = 4, b = 12
