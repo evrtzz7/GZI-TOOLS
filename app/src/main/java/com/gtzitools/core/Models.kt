@@ -1,4 +1,4 @@
-package com.gtzitools.core
+package com.gzitools.core
 
 /**
  * Per-game Pixel Lab (ANGLE texture filter) configuration.
