@@ -1,4 +1,4 @@
-package com.gtzitools.overlay
+package com.gzitools.overlay
 
 import android.content.Context
 import android.graphics.Canvas
