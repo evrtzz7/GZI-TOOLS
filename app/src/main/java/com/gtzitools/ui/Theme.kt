@@ -1,4 +1,4 @@
-package com.gtzitools.ui
+package com.gzitools.ui
 
 import android.content.Context
 import android.content.res.ColorStateList
