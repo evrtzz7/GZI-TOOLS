@@ -73,10 +73,6 @@ class OverlayService : Service() {
     private var started = false
     private var hasUi = false
     @Volatile private var running = true
-    @Volatile private var fpsSum = 0L
-    @Volatile private var fpsCount = 0
-    @Volatile private var fpsMin = Int.MAX_VALUE
-    @Volatile private var tempMax = 0f
     @Volatile private var inGame = false
     private var open = false
     private var panelAdded = false
@@ -178,20 +174,6 @@ class OverlayService : Service() {
         try {
             if (miniHudAdded) miniHud?.let { wm.removeView(it) }
         } catch (_: Exception) {
-        }
-        if (store.notifBlockOn) {
-            val appCtx = applicationContext
-            Thread { Engine.restoreGameDnd(appCtx) }.start()
-        }
-        if (store.sessionSummaryOn && fpsCount > 0) {
-            val avg = (fpsSum / fpsCount).toInt()
-            val minV = if (fpsMin == Int.MAX_VALUE) avg else fpsMin
-            val tStr = if (tempMax > 0f) String.format("%.1f°C", tempMax) else "--°C"
-            Toast.makeText(
-                applicationContext,
-                "Resumo da Sessão: FPS Médio $avg · Mín $minV · Pico $tStr",
-                Toast.LENGTH_LONG
-            ).show()
         }
         super.onDestroy()
     }
@@ -1134,7 +1116,7 @@ class OverlayService : Service() {
                 if (tick == 1 || tick % 2 == 0) {
                     checkFocus()
                 }
-                if ((open || store.miniHudOn || store.sessionSummaryOn) && inGame) {
+                if ((open || store.miniHudOn) && inGame) {
                     poll()
                 }
                 // Fixed: revert when OUT of the game (!inGame) for >= 5 minutes
@@ -1289,16 +1271,6 @@ class OverlayService : Service() {
         val note = if (layer.isEmpty()) "BUSCANDO" else "--"
         val freeRam = readFreeRamMb()
         val tempC = readBatteryTempC()
-        if (store.sessionSummaryOn) {
-            if (fps > 0) {
-                fpsSum += fps
-                fpsCount++
-                if (fps < fpsMin) fpsMin = fps
-            }
-            if (tempC != null && tempC > tempMax) {
-                tempMax = tempC
-            }
-        }
 
         ui.post {
             gauge.fps = fps

@@ -247,32 +247,6 @@ class GameSpaceActivity : Activity() {
         cMini.add(miniRow)
         rightCol.add(cMini, t = 10)
 
-        val cNotif = card(accent = false)
-        val notifRow = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
-        val notifTxt = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        notifTxt.add(tx("Bloqueio de Notificações", 15f, Pal.TEXT, true))
-        notifTxt.add(
-            tx("Silencia notificações flutuantes durante a partida e restaura ao sair", 11f, Pal.MUTED),
-            t = 3
-        )
-        notifRow.add(notifTxt, w = 0, weight = 1f, r = 10)
-        notifRow.add(styledSwitch(store.notifBlockOn) { store.notifBlockOn = it }, w = WRAP)
-        cNotif.add(notifRow)
-        rightCol.add(cNotif, t = 10)
-
-        val cSum = card(accent = false)
-        val sumRow = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
-        val sumTxt = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        sumTxt.add(tx("Resumo da Sessão", 15f, Pal.TEXT, true))
-        sumTxt.add(
-            tx("Opcional: exibe FPS médio, mínimo e pico de temperatura ao encerrar o jogo", 11f, Pal.MUTED),
-            t = 3
-        )
-        sumRow.add(sumTxt, w = 0, weight = 1f, r = 10)
-        sumRow.add(styledSwitch(store.sessionSummaryOn) { store.sessionSummaryOn = it }, w = WRAP)
-        cSum.add(sumRow)
-        rightCol.add(cSum, t = 10)
-
         val sc = ScrollView(this).apply {
             isVerticalScrollBarEnabled = false
             addView(rightCol)
@@ -862,7 +836,6 @@ class GameSpaceActivity : Activity() {
             loadingBoost = store.gameLoadingBoost(pkg),
             useAngle = store.gameUseAngle(pkg)
         )
-        val useNotifBlock = store.notifBlockOn
         val useSensi = store.sensiOn
         val sx = store.sensiX
         val sy = store.sensiY
@@ -879,9 +852,6 @@ class GameSpaceActivity : Activity() {
             Engine.apply(this, pkg, tex)
             if (Engine.burikSupported) {
                 Engine.applyGameCmd(this, pkg, cmdCfg)
-            }
-            if (useNotifBlock) {
-                Engine.enableGameDnd(this)
             }
             if (useSensi) {
                 Engine.applySensi(this, sx, sy)

@@ -475,17 +475,7 @@ class MainActivity : Activity() {
         val miniRow = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
         miniRow.add(tx("Mini HUD compacto (FPS · °C · RAM)", 13f, Pal.TEXT), w = 0, weight = 1f, r = 8)
         miniRow.add(styledSwitch(store.miniHudOn) { store.miniHudOn = it }, w = WRAP)
-        box.add(miniRow, b = 10)
-
-        val notifRow = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
-        notifRow.add(tx("Bloquear notificações em jogo", 13f, Pal.TEXT), w = 0, weight = 1f, r = 8)
-        notifRow.add(styledSwitch(store.notifBlockOn) { store.notifBlockOn = it }, w = WRAP)
-        box.add(notifRow, b = 10)
-
-        val sumRow = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
-        sumRow.add(tx("Resumo da sessão ao sair (FPS · °C)", 13f, Pal.TEXT), w = 0, weight = 1f, r = 8)
-        sumRow.add(styledSwitch(store.sessionSummaryOn) { store.sessionSummaryOn = it }, w = WRAP)
-        box.add(sumRow, b = 14)
+        box.add(miniRow, b = 14)
 
         val resetBtn = btn("REVERTER TODOS OS AJUSTES", primary = false) {
             Thread {

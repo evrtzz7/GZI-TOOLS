@@ -245,25 +245,6 @@ object Engine {
         ShizukuShell.sh(cmd)
     }
 
-    fun enableGameDnd(ctx: Context) {
-        val st = Store(ctx)
-        val cur = ShizukuShell.sh("settings get global zen_mode").trim().toIntOrNull()
-        if (cur != null && st.prevZenMode == -1) {
-            st.prevZenMode = cur
-        }
-        if (cur == null || cur == 0) {
-            ShizukuShell.sh("cmd notification set_dnd priority")
-        }
-    }
-
-    fun restoreGameDnd(ctx: Context) {
-        val st = Store(ctx)
-        if (st.prevZenMode == 0) {
-            ShizukuShell.sh("cmd notification set_dnd off")
-        }
-        st.prevZenMode = -1
-    }
-
     fun sensiValue(x: Int, y: Int): Int {
         val avg = (x + y) / 2.0f
         return Math.round(((avg - 5.0f) / 5.0f) * 7.0f).coerceIn(-7, 7)
@@ -390,7 +371,6 @@ object Engine {
         resetBurik(st.games + pkg)
         restoreBase(ctx)
         resetSensi(ctx)
-        restoreGameDnd(ctx)
         st.resoPct = 100
     }
 

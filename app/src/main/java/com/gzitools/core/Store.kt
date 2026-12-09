@@ -27,18 +27,6 @@ class Store(ctx: Context) {
         get() = p.getBoolean("minihud", false)
         set(v) = p.edit().putBoolean("minihud", v).apply()
 
-    var notifBlockOn: Boolean
-        get() = p.getBoolean("notif_blk", false)
-        set(v) = p.edit().putBoolean("notif_blk", v).apply()
-
-    var prevZenMode: Int
-        get() = p.getInt("prev_zen", -1)
-        set(v) = p.edit().putInt("prev_zen", v).apply()
-
-    var sessionSummaryOn: Boolean
-        get() = p.getBoolean("sess_sum", false)
-        set(v) = p.edit().putBoolean("sess_sum", v).apply()
-
     var hy: Int
         get() = p.getInt("hy", -1)
         set(v) = p.edit().putInt("hy", v).apply()
