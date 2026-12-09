@@ -275,32 +275,40 @@ fun Context.tintSeek(sb: SeekBar) {
     sb.progressBackgroundTintList = ColorStateList.valueOf(Pal.LINE2)
 }
 
-fun FrameLayout.banner(msg: String) {
-    val tv = context.tx(msg, 12f, Pal.RED, true).apply {
+fun LinearLayout.add(
+    v: View,
+    w: Int = MATCH,
+    h: Int = WRAP,
+    weight: Float = 0f,
+    l: Int = 0,
+    t: Int = 0,
+    r: Int = 0,
+    b: Int = 0
+) {
+    val lp = LinearLayout.LayoutParams(w, h, weight).apply {
+        setMargins(context.dp(l), context.dp(t), context.dp(r), context.dp(b))
+    }
+    addView(v, lp)
+}
+
+fun FrameLayout.banner(msg: String, isWarn: Boolean = false) {
+    val ctx = context
+    val bgCol = if (isWarn) Pal.WARN else Pal.RED
+    val prefix = if (isWarn) "AVISO  ·  " else "OK  ·  "
+    val t = ctx.tx(prefix + msg, 12f, Pal.ON_RED, true).apply {
         gravity = Gravity.CENTER
-        background = ChamferBg(
-            context.dp(10).toFloat(),
-            context.dp(1).toFloat(),
-            Pal.CARD,
-            Pal.RED_DIM,
-            glowOn = false,
-            diag = true
-        )
-        setPadding(context.dp(16), context.dp(10), context.dp(16), context.dp(10))
+        background = ChamferBg(ctx.dp(8).toFloat(), 0f, bgCol, 0, glowOn = false, diag = true)
+        setPadding(ctx.dp(16), ctx.dp(10), ctx.dp(16), ctx.dp(10))
         alpha = 0f
     }
-    addView(
-        tv,
-        FrameLayout.LayoutParams(WRAP, WRAP, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply {
-            bottomMargin = context.dp(24)
-        }
-    )
-    tv.animate().alpha(1f).setDuration(150L).withEndAction {
-        tv.postDelayed({
-            tv.animate().alpha(0f).setDuration(250L).withEndAction {
-                removeView(tv)
-            }.start()
-        }, 2000L)
+    val lp = FrameLayout.LayoutParams(WRAP, WRAP, Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply {
+        topMargin = ctx.dp(14)
+    }
+    addView(t, lp)
+    t.animate().alpha(1f).setDuration(150L).withEndAction {
+        t.animate().alpha(0f).setStartDelay(2100L).setDuration(260L).withEndAction {
+            removeView(t)
+        }.start()
     }.start()
 }
 

@@ -11,20 +11,19 @@ android {
         applicationId = "com.gzitools"
         minSdk = 26
         targetSdk = 34
-        versionCode = providers.gradleProperty("appVersionCode").get().toInt()
-        versionName = providers.gradleProperty("appVersionName").get()
+        versionCode = 6
+        versionName = "2.3.0-oss"
     }
 
     buildTypes {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
+            signingConfig = signingConfigs.getByName("debug")
             proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
+                getDefaultProguardFile("proguard-android-optimize.txt")
             )
         }
-
         debug {
             isMinifyEnabled = false
         }
@@ -38,16 +37,10 @@ android {
     kotlinOptions {
         jvmTarget = "17"
     }
-
-    testOptions {
-        unitTests.isReturnDefaultValues = true
-    }
 }
 
 dependencies {
     implementation("dev.rikka.shizuku:api:13.1.5")
     implementation("dev.rikka.shizuku:provider:13.1.5")
     implementation("androidx.annotation:annotation:1.8.0")
-
-    testImplementation("junit:junit:4.13.2")
 }
