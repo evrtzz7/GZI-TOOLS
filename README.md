@@ -55,3 +55,37 @@ O projeto contém configuração Gradle, mas não inclui Gradle Wrapper. Com Gra
 
 ```bash
 gradle testDebugUnitTest lintDebug assembleDebug assembleRelease --no-daemon
+```
+
+Os APKs são gerados em `app/build/outputs/apk/`. A tarefa `assembleRelease` não configura assinatura de distribuição; configure sua própria chave de assinatura de forma segura antes de publicar uma versão assinada.
+
+O fluxo de [Android CI](.github/workflows/build.yml) executa testes, lint e builds em pushes, pull requests para `main` e tags `v*`. Os artefatos do workflow podem ser baixados na página da execução no GitHub Actions.
+
+### Script alternativo
+
+`build_apk.sh` é um fluxo legado para um ambiente específico de Termux e ferramentas Android instaladas manualmente. Ele depende de caminhos e dependências locais definidos no script e gera um APK de depuração assinado com uma chave temporária. Prefira Gradle/Android Studio para builds reproduzíveis e **não use essa chave para distribuição**.
+
+## Estrutura do projeto
+
+```text
+.
+├── app/                  # Aplicativo Android e código Kotlin
+│   └── src/main/         # Manifest, recursos, assets e código-fonte
+├── .github/workflows/    # Automação de build, testes e lint
+├── build.gradle.kts      # Plugins Gradle do projeto
+├── settings.gradle.kts   # Configuração dos módulos e repositórios
+└── build_apk.sh          # Script alternativo para ambiente específico
+```
+
+## Contribuição
+
+Contribuições são bem-vindas. Antes de abrir um pull request:
+
+1. Leia [CONTRIBUTING.md](CONTRIBUTING.md).
+2. Explique o problema ou a melhoria e mantenha as alterações focadas.
+3. Execute os testes e o lint disponíveis, ou informe claramente o que não conseguiu executar.
+4. Nunca envie keystores, senhas, tokens ou arquivos locais de configuração.
+
+## Licença
+
+Distribuído sob a licença MIT. Consulte [LICENSE](LICENSE).
