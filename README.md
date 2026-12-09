@@ -2,90 +2,119 @@
 
 [![Android CI](https://github.com/evrtzz7/GZI-TOOLS/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/evrtzz7/GZI-TOOLS/actions/workflows/build.yml)
 [![Licença MIT](https://img.shields.io/badge/licença-MIT-blue.svg)](LICENSE)
+[![Versão](https://img.shields.io/badge/versão-2.3.0--oss-7B68EE)](gradle.properties)
 [![Plataforma](https://img.shields.io/badge/plataforma-Android-3DDC84?logo=android&logoColor=white)](https://www.android.com/)
 
-Utilitário open source para Android, desenvolvido em Kotlin, com ferramentas de ajuste gráfico e controles flutuantes. O acesso a comandos privilegiados é feito pelo [Shizuku](https://shizuku.rikka.app/).
+**GZI TOOLS** é um utilitário open source para Android, desenvolvido em Kotlin e voltado ao ajuste de gráficos, monitoramento de desempenho e acesso rápido a controles de dispositivo por meio de uma interface flutuante.
 
-> **Aviso:** compatibilidade e disponibilidade dos ajustes dependem da versão do Android, do fabricante e do dispositivo. Alguns recursos alteram configurações do sistema. Leia as descrições antes de aplicá-los e conceda acesso Shizuku somente a aplicativos em que confia.
+O projeto oferece suporte opcional ao **Shizuku** e aos principais métodos disponíveis no dispositivo para executar comandos privilegiados. Compatibilidade, permissões e disponibilidade dos recursos variam conforme Android, fabricante, modelo e estado do serviço privilegiado.
+
+> [!WARNING]
+> Os recursos podem alterar configurações do sistema, perfil gráfico do dispositivo ou comportamento de aplicativos instalados. Use somente em dispositivos próprios ou autorizados, revise antes de aplicar qualquer ajuste e mantenha uma forma de restauração disponível.
 
 ## Recursos
 
-- **Biblioteca de jogos:** lista e gerencia jogos instalados, com busca e inicialização direta.
-- **Pixel Lab (Android 15+):** opções ANGLE de filtragem e nível de textura, com presets e ajuste manual.
-- **Modo Leve / Grafik Burik (Android 11+):** opções de escala de renderização por jogo, com mecanismos alternativos quando disponíveis.
-- **Sensibilidade:** ajusta a velocidade do ponteiro e oferece restauração do valor original.
-- **Painel flutuante durante o jogo:** acesso rápido a controles e indicadores.
-  - FPS, uso de CPU e temperatura da bateria, sujeitos às limitações do dispositivo.
-  - Seleção de taxa de atualização, áudio de mídia e brilho.
-  - Mira flutuante com estilos vetoriais e suporte a imagens PNG; inclui tamanho, opacidade e posição ajustáveis.
-  - Ajustes de resolução e DPI, com presets, entrada manual e opção de restauração.
-- **Reversão de segurança:** pode restaurar ajustes automaticamente depois de um período fora do jogo; o README original do projeto indica cinco minutos e configuração disponível no aplicativo.
+- Biblioteca de jogos instalados com pesquisa e lançamento direto.
+- Painel flutuante com indicadores de FPS, CPU e temperatura da bateria.
+- Controles rápidos de brilho, mídia e taxa de atualização quando suportados pelo dispositivo.
+- Mira flutuante com estilos vetoriais, imagens PNG, tamanho, opacidade e deslocamento ajustáveis.
+- Configurações por jogo para a escala de renderização e opções do Pixel Lab.
+- Ajuste de sensibilidade do ponteiro com tentativa de restaurar o valor original.
+- Ajustes de resolução e DPI com validação, presets e restauração.
+- Reversão automática ou manual de alterações aplicadas pelo aplicativo.
 
-## Requisitos
+## Plataforma e requisitos
 
-- Android 8.0 ou posterior (API 26+).
-- Shizuku instalado e iniciado, usando o método compatível com seu dispositivo (por exemplo, depuração sem fio ou root).
-- Permissão de sobreposição para exibir o painel flutuante.
-- Permissão para modificar configurações do sistema para os controles que a exigirem.
-- Alguns recursos estão limitados a versões mais recentes do Android, como indicado acima.
+| Item | Requisito ou limite |
+|---|---|
+| Sistema operacional | Android 8.0+ — API 26 ou superior |
+| SDK de compilação | Android SDK 34 |
+| Linguagem | Kotlin |
+| JDK | JDK 17 |
+| Acesso privilegiado | Shizuku ativo e autorizado; root é um método alternativo quando disponível |
+| Permissões opcionais | Sobreposição, configurações de escrita e notificações |
 
-A interface do Shizuku e os nomes das permissões podem variar conforme a versão do Android. Recursos privilegiados não funcionarão se o serviço Shizuku estiver parado ou sem autorização.
+Alguns recursos dependem de APIs privadas, comandos shell ou recursos adicionados em versões mais recentes do Android. O aplicativo não pode garantir que todos os ajustes funcionem em todos os modelos.
 
 ## Instalação
 
-1. Instale o aplicativo a partir de uma versão publicada na página [Releases](https://github.com/evrtzz7/GZI-TOOLS/releases), quando disponível.
-2. Instale e inicie o Shizuku seguindo a [documentação oficial](https://shizuku.rikka.app/guide/setup/).
-3. Abra o GZI TOOLS e conceda as permissões solicitadas para os recursos que deseja usar.
-4. Se um recurso não aparecer ou não funcionar, confira a versão do Android, o estado do Shizuku e as permissões do aplicativo.
+1. Acesse a página de [Releases](https://github.com/evrtzz7/GZI-TOOLS/releases).
+2. Baixe um APK compatível com seu dispositivo a partir de uma release publicada pelo mantenedor.
+3. Instale o aplicativo nas configurações do Android; permita instalação da fonte apenas se confiar nela.
+4. Instale e inicie o [Shizuku](https://shizuku.rikka.app/guide/setup/) pelo método suportado pelo aparelho.
+5. Abra o GZI TOOLS, autorize o Shizuku e conceda somente as permissões necessárias aos recursos utilizados.
 
-Não instale APKs de fontes desconhecidas. Este repositório não garante que uma versão esteja publicada nas Releases em todos os momentos.
+Não use APKs modificados ou distribuídos por terceiros. Os nomes e valores exibidos podem variar conforme fabricante e idioma.
 
 ## Compilação
 
 ### Android Studio
 
-1. Instale o Android Studio e os componentes do Android SDK necessários.
-2. Abra a raiz do projeto no Android Studio.
-3. Use JDK 17 e instale a plataforma Android SDK 34.
-4. Execute as tarefas de build ou teste pela janela **Gradle**.
+1. Instale Android Studio com JDK 17.
+2. Instale Android SDK Platform 34 e Android SDK Build Tools 34.
+3. Abra a pasta raiz do projeto.
+4. Execute `assembleDebug`, `assembleRelease`, `testDebugUnitTest` ou `lintDebug` pelo Gradle.
 
 ### Linha de comando
-
-O projeto contém configuração Gradle, mas não inclui Gradle Wrapper. Com Gradle 8.7 e JDK 17 instalados e disponíveis no `PATH`, execute na raiz:
 
 ```bash
 gradle testDebugUnitTest lintDebug assembleDebug assembleRelease --no-daemon
 ```
 
-Os APKs são gerados em `app/build/outputs/apk/`. A tarefa `assembleRelease` não configura assinatura de distribuição; configure sua própria chave de assinatura de forma segura antes de publicar uma versão assinada.
+O projeto usa Gradle, mas atualmente não inclui o Gradle Wrapper. Para builds reproduzíveis em ambientes limpos, recomenda-se adicionar o wrapper na versão utilizada pelo projeto.
 
-O fluxo de [Android CI](.github/workflows/build.yml) executa testes, lint e builds em pushes, pull requests para `main` e tags `v*`. Os artefatos do workflow podem ser baixados na página da execução no GitHub Actions.
+Os builds ficam em:
 
-### Script alternativo
+- Debug: `app/build/outputs/apk/debug/`
+- Release: `app/build/outputs/apk/release/`
 
-`build_apk.sh` é um fluxo legado para um ambiente específico de Termux e ferramentas Android instaladas manualmente. Ele depende de caminhos e dependências locais definidos no script e gera um APK de depuração assinado com uma chave temporária. Prefira Gradle/Android Studio para builds reproduzíveis e **não use essa chave para distribuição**.
+O build `release` utiliza minificação e redução de recursos, mas não configura uma chave de distribuição no repositório. Não coloque keystore, senhas ou credenciais no controle de versão.
 
-## Estrutura do projeto
+## CI
+
+O workflow [Android CI](.github/workflows/build.yml) executa build, testes e lint nos seguintes eventos:
+
+- pushes na branch `main`
+- pull requests para `main`
+- tags iniciadas por `v`
+- execução manual
+
+As execuções publicam APK e relatórios como artefatos. O APK release produzido pelo workflow não deve ser distribuído publicamente como artefato assinado até que a assinatura de publicação seja configurada por uma chave privada controlada pelo mantenedor.
+
+## Estrutura
 
 ```text
 .
-├── app/                  # Aplicativo Android e código Kotlin
-│   └── src/main/         # Manifest, recursos, assets e código-fonte
-├── .github/workflows/    # Automação de build, testes e lint
-├── build.gradle.kts      # Plugins Gradle do projeto
-├── settings.gradle.kts   # Configuração dos módulos e repositórios
-└── build_apk.sh          # Script alternativo para ambiente específico
+├── app/
+│   ├── build.gradle.kts
+│   └── src/main/
+│       ├── AndroidManifest.xml
+│       ├── assets/
+│       ├── java/com/gzitools/
+│       └── res/
+├── .github/workflows/build.yml
+├── build.gradle.kts
+├── gradle.properties
+├── settings.gradle.kts
+├── build_apk.sh
+├── CONTRIBUTING.md
+├── LICENSE
+└── docs/
 ```
+
+## Segurança e privacidade
+
+- O projeto não adiciona anúncios, gateways pagos ou telemetria própria conhecida no código atual.
+- Configurações locais podem ser armazenadas nas SharedPreferences do aplicativo.
+- Permissões privilegiadas são usadas apenas para recursos solicitados pelo usuário.
+- APKs não devem ser assumidos como seguros apenas pelo nome do arquivo ou pela marca do repositório; confira a origem e a integridade antes da instalação.
+
+Para reportar uma vulnerabilidade, não publique detalhes exploráveis em uma issue pública. Contate o mantenedor em privado ou use os recursos privados de segurança do repositório, quando habilitados.
 
 ## Contribuição
 
-Contribuições são bem-vindas. Antes de abrir um pull request:
-
-1. Leia [CONTRIBUTING.md](CONTRIBUTING.md).
-2. Explique o problema ou a melhoria e mantenha as alterações focadas.
-3. Execute os testes e o lint disponíveis, ou informe claramente o que não conseguiu executar.
-4. Nunca envie keystores, senhas, tokens ou arquivos locais de configuração.
+Leia [CONTRIBUTING.md](CONTRIBUTING.md) antes de enviar alterações. Pull requests devem explicar o problema, o comportamento esperado, as verificações realizadas e os dispositivos/versões do Android usados quando aplicável.
 
 ## Licença
 
-Distribuído sob a licença MIT. Consulte [LICENSE](LICENSE).
+O projeto é distribuído sob a [Licença MIT](LICENSE).

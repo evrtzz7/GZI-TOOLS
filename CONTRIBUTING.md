@@ -1,45 +1,69 @@
 # Como contribuir
 
-Obrigado por considerar uma contribuição para o GZI TOOLS! Este guia ajuda a manter as alterações claras, seguras e fáceis de revisar.
+Obrigado por considerar uma contribuição para o GZI TOOLS. Este guia ajuda a manter alterações claras, seguras e revisáveis.
 
 ## Antes de começar
 
-- Confira se já existe uma issue ou discussão sobre o problema.
-- Para uma mudança grande, abra uma issue primeiro para alinhar a proposta.
-- Faça alterações somente em dispositivos e ambientes que você tem autorização para usar.
-- Não inclua dados pessoais, credenciais, tokens, keystores ou arquivos de configuração locais.
+- Procure por issues existentes antes de abrir uma nova.
+- Para mudanças grandes, abra uma issue descrevendo o problema e a abordagem antes de implementar.
+- Use apenas dispositivos e ambientes nos quais você tenha autorização.
+- Não inclua dados pessoais, credenciais, tokens, keystores ou arquivos locais de configuração.
+- Não envie aplicativos, APIs ou documentação obtidos por engenharia reversa sem autorização.
 
-## Preparar o ambiente
+## Ambiente recomendado
 
-- Android Studio ou Gradle 8.7 instalado.
+- Android Studio atualizado compatível com Gradle 8.7.
 - JDK 17.
-- Android SDK Platform 34 e componentes de build correspondentes.
-- Para compilar pela linha de comando, execute os comandos na raiz do repositório. O projeto não inclui Gradle Wrapper.
+- Android SDK Platform 34.
+- Android SDK Build Tools 34.
+- Gradle 8.7 instalado localmente até que o Gradle Wrapper seja adicionado ao projeto.
+
+## Preparar uma alteração
+
+Crie uma branch descritiva a partir de `main`:
+
+```bash
+git switch main
+git pull --ff-only
+git switch -c fix/descricao-da-correcao
+```
+
+Faça alterações pequenas e relacionadas. Preserve compatibilidade com Android 8.0 (API 26) quando possível e documente qualquer elevação de requisito mínimo.
+
+## Verificações locais
+
+Execute os comandos disponíveis na raiz do projeto:
 
 ```bash
 gradle testDebugUnitTest lintDebug assembleDebug --no-daemon
+gradle assembleRelease --no-daemon
 ```
 
-## Fluxo sugerido
+Não declare uma verificação como aprovada sem executá-la. Se não puder testar em um aparelho físico, informe as limitações do ambiente no pull request.
 
-1. Crie uma branch a partir de `main` com um nome descritivo, por exemplo `docs/melhorar-instalacao` ou `fix/restaurar-dpi`.
-2. Faça uma alteração focada e siga o estilo existente do projeto.
-3. Execute testes, lint e build relevantes.
-4. Revise `git diff` e confirme que não há arquivos gerados, segredos ou mudanças não relacionadas.
-5. Abra um pull request descrevendo o motivo, as alterações, os testes executados e eventuais limitações/dispositivos usados.
+## Diretrizes de código
 
-## Diretrizes para código Android
+- Siga o estilo Kotlin oficial e mantenha classes pequenas e responsabilidades claras.
+- Trate indisponibilidade de Shizuku, root, permissões e APIs específicas do fabricante como erros normais, não como exceções inesperadas.
+- Não assume que uma alteração foi aplicada apenas por não haver erro; valide o estado quando possível.
+- Evite comandos shell inválidos ou ambíguos e valide package names e parâmetros de entrada.
+- Explique alterações que possam afetar configurações globais do sistema.
+- Inclua uma forma segura de restaurar ou desfazer ajustes permanentes.
+- Evite dependências sem justificativa clara.
+- Não adicione telemetria, persistência secreta, redirecionamentos ou chamadas externas inesperadas.
+- Para mudanças visuais, inclua capturas de tela e evite dados pessoais.
 
-- Preserve a compatibilidade com Android 8.0 (API 26), salvo se a mudança justificar explicitamente outra versão mínima.
-- Trate permissões, indisponibilidade do Shizuku e diferenças entre fabricantes sem assumir que um comando funciona em todos os aparelhos.
-- Explique qualquer alteração que possa afetar configurações do sistema e forneça uma forma segura de desfazê-la sempre que possível.
-- Não introduza dependências sem necessidade; explique a motivação no pull request.
-- Para alterações visuais, inclua capturas de tela quando forem úteis e não expuserem informações pessoais.
+## Abrir um pull request
 
-## Verificações
+Inclua:
 
-O workflow de CI executa `testDebugUnitTest`, `lintDebug`, `assembleDebug` e `assembleRelease`. Se alguma verificação não puder ser executada localmente, informe isso no pull request; não declare testes como aprovados sem tê-los executado.
+1. Resumo do problema ou recurso.
+2. Comportamento anterior e novo comportamento.
+3. Arquivos ou módulos alterados.
+4. Comandos de validação executados.
+5. Modelo e versão do Android usados em testes reais.
+6. Limitações conhecidas ou riscos.
 
 ## Relato de vulnerabilidades
 
-Não publique detalhes de uma vulnerabilidade explorável em uma issue pública. Use os recursos privados de segurança do GitHub para este repositório, se estiverem habilitados; caso contrário, contate o mantenedor em privado antes de divulgar os detalhes.
+Não publique detalhes exploráveis de uma vulnerabilidade em uma issue pública. Entre em contato em privado com o mantenedor ou use os recursos privados de segurança do GitHub disponíveis para o repositório.
