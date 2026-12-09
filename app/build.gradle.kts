@@ -11,14 +11,15 @@ android {
         applicationId = "com.gzitools"
         minSdk = 26
         targetSdk = 34
-        versionCode = 6
-        versionName = "2.1.2-oss"
+        versionCode = 5
+        versionName = "2.2.0-oss"
     }
 
     buildTypes {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
+            signingConfig = signingConfigs.getByName("debug")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt")
             )

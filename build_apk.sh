@@ -26,12 +26,12 @@ aapt2 link \
   --java "$BUILD/gen" \
   --min-sdk-version 26 \
   --target-sdk-version 34 \
-  --version-code 6 \
-  --version-name "2.1.2-oss" \
+  --version-code 4 \
+  --version-name "2.1.0-oss" \
   "$BUILD/res.zip"
 
 echo "[3/6] Compiling generated R.java..."
-javac -source 17 -target 17 -cp "$ANDROID_JAR" -d "$BUILD/classes" "$BUILD/gen/com/gtzitools/R.java"
+javac -source 17 -target 17 -cp "$ANDROID_JAR" -d "$BUILD/classes" "$BUILD/gen/com/gzitools/R.java"
 
 echo "[4/6] Compiling Kotlin sources..."
 CP="$ANDROID_JAR:$BUILD/classes:$DEPS/shizuku-api.jar:$DEPS/shizuku-provider.jar:$DEPS/shizuku-shared.jar:$DEPS/shizuku-aidl.jar:$DEPS/annotation.jar"
@@ -57,9 +57,9 @@ keytool -genkeypair -v -keystore "$KS" -storepass gzitools -keypass gzitools \
   -alias gzitools -keyalg RSA -keysize 2048 -validity 10000 \
   -dname "CN=GZI TOOLS OSS, O=OpenSource, C=BR" >/dev/null 2>&1
 
-OUT_APK="$BUILD/out/GZI-TOOLS-v2.1.2-oss.apk"
+OUT_APK="$BUILD/out/GZI-TOOLS-v2.1.0-oss.apk"
 apksigner sign --ks "$KS" --ks-pass pass:gzitools --key-pass pass:gzitools \
-  --ks-key-alias gtzitools --out "$OUT_APK" "$BUILD/unsigned.apk"
+  --ks-key-alias gzitools --out "$OUT_APK" "$BUILD/unsigned.apk"
 
 apksigner verify --print-certs "$OUT_APK"
 ls -lh "$OUT_APK"

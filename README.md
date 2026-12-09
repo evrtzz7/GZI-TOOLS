@@ -13,7 +13,7 @@ Utilitário open source em Kotlin para Android voltado a ajuste gráfico, taxa d
   - Gauge de **FPS em tempo real** (`SurfaceFlinger --latency`), **CPU %** (`/proc/stat`) e **Temperatura da Bateria**.
   - Seletor de taxa de atualização (`60 / 90 / 120 / 144 Hz`).
   - Controle de **Áudio** (mídia) e **Brilho** (manual ou automático).
-  - **Mira Flutuante (Crosshair)**: 8 estilos vetoriais + miras PNG (`assets/crosshair/` ou `Android/data/com.gtzitools/files/crosshair`), controle de tamanho, opacidade, deslocamento fino X/Y e cor (aplicada tanto em vetores quanto em PNGs).
+  - **Mira Flutuante (Crosshair)**: 8 estilos vetoriais + miras PNG (`assets/crosshair/` ou `Android/data/com.gzitools/files/crosshair`), controle de tamanho, opacidade, deslocamento fino X/Y e cor (aplicada tanto em vetores quanto em PNGs).
   - **Resolução & DPI**: presets rápidos (`75%`, `85%`, `100%`) e campos manuais com proteção contra inversão de orientação e restauração (`RESET`).
   - **Auto-reversão de segurança**: restaura alterações automaticamente após 5 minutos fora do jogo (configurável).
 
