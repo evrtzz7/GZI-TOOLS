@@ -25,19 +25,32 @@ import android.widget.TextView
 import com.gzitools.R
 
 object Pal {
-    val BG = Color.parseColor("#040907")
-    val CARD = Color.parseColor("#0A1510")
-    val CARD2 = Color.parseColor("#102119")
-    val LINE = Color.parseColor("#1B392B")
-    val GREEN = Color.parseColor("#39FF88")
-    val GREEN_SOFT = Color.argb(28, 57, 255, 136)
-    val GREEN_D = Color.parseColor("#12703E")
-    val ON_GREEN = Color.parseColor("#02160B")
-    val TEXT = Color.parseColor("#ECFDF3")
-    val MUTED = Color.parseColor("#85A996")
-    val WARN = Color.parseColor("#FFC24D")
-    val BAD = Color.parseColor("#FF6B6B")
-    val CYAN = Color.parseColor("#38E8FF")
+    val BG = Color.parseColor("#08090A")
+    val CARD = Color.parseColor("#0F1113")
+    val CARD2 = Color.parseColor("#14171A")
+    val LINE = Color.parseColor("#23272B")
+    val LINE2 = Color.parseColor("#31363B")
+
+    val RED = Color.parseColor("#E23B2E")
+    val RED_HI = Color.parseColor("#F04A3C")
+    val RED_DIM = Color.parseColor("#8E2A22")
+    val RED_SOFT = Color.argb(28, 226, 59, 46)
+    val ON_RED = Color.parseColor("#F5F7F8")
+
+    val STEEL = Color.parseColor("#8A939C")
+    val STEEL_HI = Color.parseColor("#B4BCC4")
+
+    // Compatibility aliases
+    val GREEN = RED
+    val GREEN_SOFT = RED_SOFT
+    val GREEN_D = RED_DIM
+    val ON_GREEN = ON_RED
+
+    val TEXT = Color.parseColor("#E4E7EA")
+    val MUTED = Color.parseColor("#8A939C")
+    val WARN = Color.parseColor("#FFB020")
+    val BAD = Color.parseColor("#FF5A6E")
+    val CYAN = STEEL_HI
 }
 
 const val MATCH = -1
@@ -52,12 +65,11 @@ fun Context.body(): Typeface = resources.getFont(R.font.chakra_petch_medium)
 fun chamferPath(l: Float, t: Float, r: Float, b: Float, cut: Float, diag: Boolean): Path {
     val p = Path()
     if (diag) {
-        p.moveTo(l + cut, t)
+        p.moveTo(l, t)
         p.lineTo(r, t)
         p.lineTo(r, b - cut)
         p.lineTo(r - cut, b)
         p.lineTo(l, b)
-        p.lineTo(l, t + cut)
     } else {
         p.moveTo(l + cut, t)
         p.lineTo(r - cut, t)
@@ -86,19 +98,19 @@ fun chamferOutline(cut: Float, diag: Boolean): ViewOutlineProvider =
 class ChamferBg(
     private val cut: Float,
     private val sw: Float,
-    fillColor: Int = Color.argb(236, 5, 16, 11),
-    private val strokeColor: Int = Pal.GREEN,
-    private val glowOn: Boolean = true,
-    private val diag: Boolean = false
+    fillColor: Int = Color.argb(242, 15, 17, 19),
+    private val strokeColor: Int = Pal.LINE2,
+    private val glowOn: Boolean = false,
+    private val diag: Boolean = true
 ) : Drawable() {
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = fillColor
         style = Paint.Style.FILL
     }
     private val glow = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.argb(68, 57, 255, 136)
+        color = Color.argb(46, 226, 59, 46)
         style = Paint.Style.STROKE
-        strokeWidth = sw * 4f
+        strokeWidth = sw * 3f
     }
     private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = strokeColor
@@ -107,7 +119,7 @@ class ChamferBg(
     }
 
     override fun draw(c: Canvas) {
-        val ins = if (glowOn) sw * 2f else sw / 2f
+        val ins = if (glowOn) sw * 1.5f else sw / 2f
         val b = bounds
         val p = chamferPath(b.left + ins, b.top + ins, b.right - ins, b.bottom - ins, cut, diag)
         if (Color.alpha(fill.color) > 0) c.drawPath(p, fill)
@@ -132,25 +144,19 @@ class ChamferBg(
 
 class GridBg(ctx: Context) : View(ctx) {
     private val gp = Paint().apply {
-        color = Color.argb(16, 57, 255, 136)
+        color = Color.argb(9, 200, 205, 212)
         strokeWidth = 1f
     }
     private val glow1 = Paint()
-    private val glow2 = Paint()
-    private val step = ctx.dp(32).toFloat()
+    private val step = ctx.dp(26).toFloat()
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
         if (w <= 0 || h <= 0) return
         val wf = w.toFloat()
-        val hf = h.toFloat()
         glow1.shader = RadialGradient(
-            wf * 0.92f, 0f, wf * 0.95f,
-            Color.argb(72, 57, 255, 136), 0, Shader.TileMode.CLAMP
-        )
-        glow2.shader = RadialGradient(
-            0f, hf, wf * 0.72f,
-            Color.argb(38, 56, 232, 255), 0, Shader.TileMode.CLAMP
+            wf * 0.25f, 0f, wf * 0.85f,
+            Color.argb(22, 226, 59, 46), 0, Shader.TileMode.CLAMP
         )
     }
 
@@ -169,13 +175,12 @@ class GridBg(ctx: Context) : View(ctx) {
             y += step
         }
         c.drawRect(0f, 0f, wf, hf, glow1)
-        c.drawRect(0f, 0f, wf, hf, glow2)
     }
 }
 
 class Stripes(ctx: Context) : View(ctx) {
     private val p = Paint().apply {
-        color = Color.argb(22, 57, 255, 136)
+        color = Color.argb(10, 200, 205, 212)
         strokeWidth = ctx.dp(2).toFloat()
     }
     private val step = ctx.dp(16).toFloat()
@@ -192,7 +197,7 @@ class Stripes(ctx: Context) : View(ctx) {
 }
 
 fun shape(fill: Int, radius: Float, stroke: Int = 0, sw: Int = 0): Drawable =
-    ChamferBg(radius * 0.5f, sw.toFloat(), fill, stroke, glowOn = false, diag = true)
+    ChamferBg(radius * 0.6f, sw.toFloat(), fill, stroke, glowOn = false, diag = true)
 
 fun Context.tx(
     s: String,
@@ -212,17 +217,17 @@ fun Context.btn(
     onClick: () -> Unit
 ): TextView = TextView(this).apply {
     text = label
-    textSize = 13f
+    textSize = 12.5f
     typeface = head()
-    letterSpacing = 0.06f
+    letterSpacing = 0.08f
     gravity = Gravity.CENTER
-    setTextColor(if (primary) Pal.ON_GREEN else Pal.TEXT)
+    setTextColor(if (primary) Pal.ON_RED else Pal.STEEL_HI)
     background = ChamferBg(
-        dp(9).toFloat(),
+        dp(10).toFloat(),
         dp(1).toFloat(),
-        if (primary) Pal.GREEN else Pal.CARD2,
-        if (primary) 0 else Pal.GREEN_D,
-        glowOn = primary,
+        if (primary) Pal.RED else Pal.CARD2,
+        if (primary) 0 else Pal.LINE2,
+        glowOn = false,
         diag = true
     )
     setPadding(dp(18), dp(11), dp(18), dp(11))
@@ -230,10 +235,10 @@ fun Context.btn(
     setOnClickListener { onClick() }
 }
 
-fun Context.pill(label: String, color: Int = Pal.GREEN, fill: Int = Pal.GREEN_SOFT): TextView =
+fun Context.pill(label: String, color: Int = Pal.RED, fill: Int = Pal.RED_SOFT): TextView =
     tx(label, 10f, color, true).apply {
         letterSpacing = 0.08f
-        background = shape(fill, dp(10).toFloat(), color, dp(1))
+        background = shape(fill, dp(8).toFloat(), color, dp(1))
         setPadding(dp(8), dp(3), dp(8), dp(3))
     }
 
@@ -243,7 +248,7 @@ fun Context.card(accent: Boolean = false): LinearLayout = LinearLayout(this).app
         dp(14).toFloat(),
         dp(1).toFloat(),
         Pal.CARD,
-        if (accent) Pal.GREEN_D else Pal.LINE,
+        if (accent) Pal.LINE2 else Pal.LINE,
         glowOn = false,
         diag = true
     )
@@ -255,63 +260,54 @@ fun Context.styledSwitch(checked: Boolean = false, onChanged: (Boolean) -> Unit)
         isChecked = checked
         thumbTintList = ColorStateList(
             arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
-            intArrayOf(Pal.GREEN, Pal.MUTED)
+            intArrayOf(Pal.RED, Pal.MUTED)
         )
         trackTintList = ColorStateList(
             arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
-            intArrayOf(Pal.GREEN_D, Pal.LINE)
+            intArrayOf(Color.argb(110, 226, 59, 46), Pal.LINE2)
         )
         setOnCheckedChangeListener { _, isChecked -> onChanged(isChecked) }
     }
 
 fun Context.tintSeek(sb: SeekBar) {
-    val g = ColorStateList.valueOf(Pal.GREEN)
-    sb.progressTintList = g
-    sb.thumbTintList = g
-    sb.progressBackgroundTintList = ColorStateList.valueOf(Pal.LINE)
+    sb.progressTintList = ColorStateList.valueOf(Pal.RED)
+    sb.thumbTintList = ColorStateList.valueOf(Pal.RED)
+    sb.progressBackgroundTintList = ColorStateList.valueOf(Pal.LINE2)
 }
 
-fun LinearLayout.add(
-    v: View,
-    w: Int = MATCH,
-    h: Int = WRAP,
-    weight: Float = 0f,
-    l: Int = 0,
-    t: Int = 0,
-    r: Int = 0,
-    b: Int = 0
-) {
-    val lp = LinearLayout.LayoutParams(w, h, weight).apply {
-        setMargins(context.dp(l), context.dp(t), context.dp(r), context.dp(b))
+fun FrameLayout.banner(msg: String) {
+    val tv = context.tx(msg, 12f, Pal.RED, true).apply {
+        gravity = Gravity.CENTER
+        background = ChamferBg(
+            context.dp(10).toFloat(),
+            context.dp(1).toFloat(),
+            Pal.CARD,
+            Pal.RED_DIM,
+            glowOn = false,
+            diag = true
+        )
+        setPadding(context.dp(16), context.dp(10), context.dp(16), context.dp(10))
+        alpha = 0f
     }
-    addView(v, lp)
+    addView(
+        tv,
+        FrameLayout.LayoutParams(WRAP, WRAP, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply {
+            bottomMargin = context.dp(24)
+        }
+    )
+    tv.animate().alpha(1f).setDuration(150L).withEndAction {
+        tv.postDelayed({
+            tv.animate().alpha(0f).setDuration(250L).withEndAction {
+                removeView(tv)
+            }.start()
+        }, 2000L)
+    }.start()
 }
 
-fun drawableToBitmap(d: Drawable, size: Int = 256): Bitmap {
+fun drawableToBitmap(d: android.graphics.drawable.Drawable, size: Int = 256): Bitmap {
     val bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
     val c = Canvas(bmp)
     d.setBounds(0, 0, size, size)
     d.draw(c)
     return bmp
-}
-
-fun FrameLayout.banner(msg: String, isWarn: Boolean = false) {
-    val ctx = context
-    val bgCol = if (isWarn) Pal.WARN else Pal.GREEN
-    val prefix = if (isWarn) "⚠  AVISO  ·  " else "✔  SUCESSO  ·  "
-    val t = ctx.tx(prefix + msg, 12f, Pal.ON_GREEN, true).apply {
-        gravity = Gravity.CENTER
-        background = ChamferBg(ctx.dp(8).toFloat(), 0f, bgCol, 0, glowOn = false, diag = true)
-        setPadding(ctx.dp(16), ctx.dp(10), ctx.dp(16), ctx.dp(10))
-        alpha = 0f
-    }
-    val lp = FrameLayout.LayoutParams(WRAP, WRAP, Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply {
-        topMargin = ctx.dp(14)
-    }
-    addView(t, lp)
-    t.animate().alpha(1f).setDuration(150L).withEndAction {
-        t.animate().alpha(0f).setStartDelay(2100L).setDuration(260L).withEndAction {
-            removeView(t)
-        }.start()
-    }.start()
 }

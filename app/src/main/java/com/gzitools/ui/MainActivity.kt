@@ -87,12 +87,12 @@ class MainActivity : Activity() {
 
         val titleBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         titleBox.add(tx("GZI TOOLS", 22f, Pal.TEXT, true).apply { letterSpacing = 0.16f })
-        titleBox.add(tx("OPEN SOURCE  //  v2.2.0", 9f, Pal.GREEN, true).apply {
+        titleBox.add(tx("OPEN SOURCE  //  v2.3.0", 9f, Pal.GREEN, true).apply {
             letterSpacing = 0.18f
         }, t = 2)
         header.add(titleBox, w = 0, weight = 1f, l = 12)
 
-        val infoBtn = btn("⚙  AJUSTES", primary = false) { showSettingsDialog() }.apply {
+        val infoBtn = btn("AJUSTES", primary = false) { showSettingsDialog() }.apply {
             textSize = 11f
             setPadding(dp(12), dp(8), dp(12), dp(8))
         }
@@ -136,11 +136,11 @@ class MainActivity : Activity() {
         vPerm = v2
         hero.add(r2, t = 6)
 
-        val (r3, v3) = statusRow("MOTOR GRÁFICO")
+        val (r3, v3) = statusRow("TEXTURA + ESCALA")
         vGfx = v3
         hero.add(r3, t = 6)
 
-        heroBtn = btn("▶  ABRIR ARENA", primary = true) { heroAction() }
+        heroBtn = btn("ABRIR ARENA", primary = true) { heroAction() }
         hero.add(heroBtn, w = MATCH, t = 18)
 
         content.add(hero, t = 20)
@@ -197,7 +197,7 @@ class MainActivity : Activity() {
         } else {
             "Conceda as permissões do Android e ative Root ou Shizuku."
         }
-        heroBtn.text = if (ready) "▶  ABRIR PRIMEIRO JOGO" else "ATIVAR AGORA"
+        heroBtn.text = if (ready) "ABRIR PRIMEIRO JOGO" else "ATIVAR AGORA"
 
         setStat(vShizuku, shellOk, when {
             root -> "ATIVO (ROOT)"
@@ -210,8 +210,8 @@ class MainActivity : Activity() {
             vGfx,
             Engine.supported || Engine.burikSupported,
             when {
-                Engine.supported -> "PIXEL LAB + BURIK"
-                Engine.burikSupported -> "MODO LEVE (BURIK)"
+                Engine.supported -> "TEXTURA + ESCALA"
+                Engine.burikSupported -> "ESCALA GRÁFICA"
                 else -> "REQUER ANDROID 11+"
             }
         )
@@ -308,7 +308,7 @@ class MainActivity : Activity() {
         }
 
         val actions = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
-        actions.add(btn("▶  ABRIR ARENA", primary = true) { openSpace(pkg) }, w = WRAP, r = 8)
+        actions.add(btn("ABRIR ARENA", primary = true) { openSpace(pkg) }, w = WRAP, r = 8)
         actions.add(btn("✕", primary = false) { confirmRemove(pkg, name) }.apply {
             setPadding(dp(13), dp(11), dp(13), dp(11))
         }, w = WRAP)
@@ -456,7 +456,7 @@ class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(20), dp(14), dp(20), dp(10))
         }
-        box.add(tx("GZI TOOLS v2.1.0-oss", 15f, Pal.GREEN, true))
+        box.add(tx("GZI TOOLS v2.3.0-oss", 15f, Pal.GREEN, true))
         box.add(
             tx("Projeto Open Source sob Licença MIT. Código limpo, sem gateways de pagamento, sem telemetria.", 12f, Pal.MUTED),
             t = 4, b = 12
@@ -470,9 +470,14 @@ class MainActivity : Activity() {
         val sideRow = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
         sideRow.add(tx("Alça na borda direita", 13f, Pal.TEXT), w = 0, weight = 1f, r = 8)
         sideRow.add(styledSwitch(store.handleSide == 1) { store.handleSide = if (it) 1 else 0 }, w = WRAP)
-        box.add(sideRow, b = 14)
+        box.add(sideRow, b = 10)
 
-        val resetBtn = btn("↺  REVERTER TODOS OS AJUSTES", primary = false) {
+        val miniRow = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
+        miniRow.add(tx("Mini HUD compacto (FPS · °C · RAM)", 13f, Pal.TEXT), w = 0, weight = 1f, r = 8)
+        miniRow.add(styledSwitch(store.miniHudOn) { store.miniHudOn = it }, w = WRAP)
+        box.add(miniRow, b = 14)
+
+        val resetBtn = btn("REVERTER TODOS OS AJUSTES", primary = false) {
             Thread {
                 Engine.revertAll(this, store.games.firstOrNull() ?: "")
                 runOnUiThread {

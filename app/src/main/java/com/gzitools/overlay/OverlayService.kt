@@ -82,6 +82,8 @@ class OverlayService : Service() {
     private var panel: View? = null
     private var panelLp: WindowManager.LayoutParams? = null
     private var xh: CrosshairView? = null
+    private var miniHud: TextView? = null
+    private var miniHudAdded = false
 
     private lateinit var detail: LinearLayout
     private lateinit var audioRow: View
@@ -142,6 +144,7 @@ class OverlayService : Service() {
         if (wantUi && Settings.canDrawOverlays(this)) {
             try {
                 buildHandle()
+                buildMiniHud()
                 buildPanel()
                 hasUi = true
                 refreshCrosshair()
@@ -166,6 +169,10 @@ class OverlayService : Service() {
         }
         try {
             xh?.let { wm.removeView(it) }
+        } catch (_: Exception) {
+        }
+        try {
+            if (miniHudAdded) miniHud?.let { wm.removeView(it) }
         } catch (_: Exception) {
         }
         super.onDestroy()
@@ -214,6 +221,31 @@ class OverlayService : Service() {
                     WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
             }
         }
+    }
+
+    private fun buildMiniHud() {
+        val tv = tx("-- FPS  ·  --°C  ·  RAM --", 10f, Pal.TEXT, true).apply {
+            background = ChamferBg(dp(6).toFloat(), dp(1).toFloat(), Color.argb(228, 15, 17, 19), Pal.RED_DIM, glowOn = false, diag = true)
+            setPadding(dp(10), dp(4), dp(10), dp(4))
+            visibility = View.GONE
+        }
+        miniHud = tv
+    }
+
+    private fun syncMiniHudVisibility() {
+        val mh = miniHud ?: return
+        val want = store.miniHudOn && inGame && !open
+        if (want && !miniHudAdded) {
+            try {
+                val mLp = lp(WRAP, WRAP, 0, Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply {
+                    y = dp(8)
+                }
+                wm.addView(mh, mLp)
+                miniHudAdded = true
+            } catch (_: Throwable) {
+            }
+        }
+        mh.visibility = if (want) View.VISIBLE else View.GONE
     }
 
     private fun buildHandle() {
@@ -305,9 +337,9 @@ class OverlayService : Service() {
 
     private fun ok(msg: String) {
         ui.post {
-            Toast.makeText(this, "✔ $msg", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
             if (::notice.isInitialized) {
-                notice.text = "✔  SUCESSO  ·  $msg"
+                notice.text = "OK  ·  $msg"
                 notice.visibility = View.VISIBLE
                 ui.removeCallbacks(hideNotice)
                 ui.postDelayed(hideNotice, 2200L)
@@ -348,8 +380,8 @@ class OverlayService : Service() {
         val modeList = if (sameRes.isEmpty()) disp.supportedModes.toList() else sameRes
         rates = modeList.map { Math.round(it.refreshRate) }.toSet()
 
-        val tw = dp(52)
-        val th = dp(68)
+        val tw = dp(44)
+        val th = dp(60)
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -361,21 +393,32 @@ class OverlayService : Service() {
 
         val leftTiles = LinearLayout(this)
         val defs = listOf(
-            "🔊" to "ÁUDIO",
-            "☀" to "BRILHO",
-            "⊕" to "MIRA",
-            "📐" to "RESO",
-            "⚡" to "SENSI"
+            1 to "ÁUDIO",
+            2 to "BRILHO",
+            3 to "MIRA",
+            4 to "TELA",
+            5 to "TOQUE",
+            6 to "CLEAN"
         )
-        defs.forEachIndexed { idx, (g, s) ->
-            val t = HexTile(this, g, s).apply {
+        defs.forEachIndexed { idx, (kind, s) ->
+            val t = HexTile(this, "", s, iconKind = kind).apply {
                 setOnClickListener {
-                    sel = if (sel == idx) -1 else idx
-                    renderSel()
+                    if (idx == 5) {
+                        Thread {
+                            val mb = Engine.cleanRam(this@OverlayService)
+                            ui.post {
+                                if (mb > 0) ok("Clean/RAM · ${mb}MB livres")
+                                else ok("Clean/RAM concluído")
+                            }
+                        }.start()
+                    } else {
+                        sel = if (sel == idx) -1 else idx
+                        renderSel()
+                    }
                 }
             }
             tiles.add(t)
-            leftTiles.add(t, w = tw, h = th, r = 3)
+            leftTiles.add(t, w = tw, h = th, r = 2)
         }
         rowA.add(leftTiles, w = WRAP, h = WRAP)
         rowA.add(View(this), w = 0, h = 1, weight = 1f)
@@ -409,7 +452,7 @@ class OverlayService : Service() {
         val rightTiles = LinearLayout(this)
         listOf(60, 90, 120, 144).forEach { hz ->
             val supported = rates.any { abs(it - hz) <= 1 }
-            val t = HexTile(this, if (supported) hz.toString() else "🔒", if (supported) "Hz" else "$hz Hz").apply {
+            val t = HexTile(this, if (supported) hz.toString() else "", if (supported) "Hz" else "$hz Hz", iconKind = if (supported) 0 else 7).apply {
                 locked = !supported
                 setOnClickListener {
                     if (!supported) toast("$hz Hz não é suportado por esta tela")
@@ -430,7 +473,7 @@ class OverlayService : Service() {
 
         // 0: Audio
         val ar = rowBox()
-        ar.add(tx("🔊", 15f), w = WRAP, r = 8)
+        ar.add(tx("VOL", 11f, Pal.RED, true), w = WRAP, r = 8)
         val maxVol = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceAtLeast(1)
         val curVol = am.getStreamVolume(AudioManager.STREAM_MUSIC)
         audioValTv = tx("${(curVol * 100) / maxVol}%", 12f, Pal.GREEN, true)
@@ -449,7 +492,7 @@ class OverlayService : Service() {
 
         // 1: Brightness
         val br = rowBox()
-        br.add(tx("☀", 15f), w = WRAP, r = 8)
+        br.add(tx("LUZ", 11f, Pal.RED, true), w = WRAP, r = 8)
         val curBright = try {
             Settings.System.getInt(contentResolver, Settings.System.SCREEN_BRIGHTNESS)
         } catch (_: Exception) {
@@ -575,12 +618,12 @@ class OverlayService : Service() {
         // 3: Resolution & DPI
         val sr = rowBox(vertical = true)
         val rTop = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
-        rTop.add(label("RESOLUÇÃO"), w = WRAP, r = 8)
+        rTop.add(label("TELA"), w = WRAP, r = 8)
         resoTv = tx("", 12f, Pal.GREEN, true)
         rTop.add(resoTv, w = 0, weight = 1f)
         rTop.add(chipBtn("75%") { applyPresetReso(75) }, w = WRAP, r = 5)
         rTop.add(chipBtn("85%") { applyPresetReso(85) }, w = WRAP, r = 5)
-        rTop.add(chipBtn("↺ RESET") { undoReso() }, w = WRAP)
+        rTop.add(chipBtn("RESET") { undoReso() }, w = WRAP)
         sr.add(rTop)
 
         edW = numField("Larg.")
@@ -605,10 +648,10 @@ class OverlayService : Service() {
         // 4: Sensitivity
         val snr = rowBox(vertical = true)
         val snTop = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
-        snTop.add(label("SENSIBILIDADE"), w = WRAP, r = 8)
+        snTop.add(label("TOQUE"), w = WRAP, r = 8)
         sensiValTv = tx("", 12f, Pal.GREEN, true)
         snTop.add(sensiValTv, w = 0, weight = 1f)
-        snTop.add(chipBtn("↺ RESET") {
+        snTop.add(chipBtn("RESET") {
             store.sensiOn = false
             store.sensiX = 5
             store.sensiY = 5
@@ -658,7 +701,7 @@ class OverlayService : Service() {
             background = ChamferBg(dp(20).toFloat(), dp(2).toFloat())
             addView(root, FrameLayout.LayoutParams(MATCH, WRAP))
 
-            val closeBtn = tx("✕", 15f, Color.WHITE, true).apply {
+            val closeBtn = tx("X", 13f, Color.WHITE, true).apply {
                 gravity = Gravity.CENTER
                 background = GradientDrawable().apply {
                     shape = GradientDrawable.OVAL
@@ -670,7 +713,7 @@ class OverlayService : Service() {
                 setMargins(0, dp(8), dp(14), 0)
             })
 
-            val powerBtn = tx("⏻", 14f, Pal.GREEN, true).apply {
+            val powerBtn = tx("OFF", 9f, Pal.RED, true).apply {
                 gravity = Gravity.CENTER
                 background = GradientDrawable().apply {
                     shape = GradientDrawable.OVAL
@@ -1013,6 +1056,7 @@ class OverlayService : Service() {
     }
 
     private fun applyVisibility() {
+        syncMiniHudVisibility()
         if (!hasUi) return
         if (!inGame) {
             forceClose()
@@ -1072,7 +1116,7 @@ class OverlayService : Service() {
                 if (tick == 1 || tick % 2 == 0) {
                     checkFocus()
                 }
-                if (open && inGame) {
+                if ((open || store.miniHudOn) && inGame) {
                     poll()
                 }
                 // Fixed: revert when OUT of the game (!inGame) for >= 5 minutes
@@ -1130,7 +1174,7 @@ class OverlayService : Service() {
 
     private fun detect() {
         val out = ShizukuShell.sh(
-            "dumpsys SurfaceFlinger --list | grep -F '$pkg' | while IFS= read -r l; do echo \"@L\$l\"; dumpsys SurfaceFlinger --latency \"\$l\"; done"
+            "dumpsys SurfaceFlinger --list | grep -iE '$pkg|SurfaceView|BlastBufferQueue' | head -n 12 | while IFS= read -r l; do echo \"@L\$l\"; dumpsys SurfaceFlinger --latency \"\$l\"; done"
         )
         var bestName = ""
         var bestCount = 0
@@ -1237,6 +1281,11 @@ class OverlayService : Service() {
             val ramTxt = if (freeRam != null) "RAM ${freeRam}MB" else "RAM --"
             val tmpTxt = if (tempC != null) String.format("%.1f°C", tempC) else "--°C"
             sysTv.text = "$ramTxt  ·  $tmpTxt"
+            if (store.miniHudOn) {
+                val fpsTxt = if (fps >= 0) "$fps FPS" else "-- FPS"
+                miniHud?.text = "$fpsTxt  ·  $tmpTxt  ·  $ramTxt"
+            }
+            syncMiniHudVisibility()
         }
     }
 }

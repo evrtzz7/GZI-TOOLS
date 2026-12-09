@@ -26,7 +26,7 @@ class FpsGauge(ctx: Context) : View(ctx) {
     private val fg = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeCap = Paint.Cap.ROUND
-        color = Pal.GREEN
+        color = Pal.RED
         strokeWidth = ctx.dp(7).toFloat()
     }
     private val big = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -54,7 +54,7 @@ class FpsGauge(ctx: Context) : View(ctx) {
         if (fps > 0) {
             val ratio = (fps.toFloat() / maxFps.coerceAtLeast(1)).coerceIn(0f, 1f)
             fg.color = when {
-                ratio >= 0.85f -> Pal.GREEN
+                ratio >= 0.85f -> Pal.RED
                 ratio >= 0.55f -> Pal.WARN
                 else -> Pal.BAD
             }

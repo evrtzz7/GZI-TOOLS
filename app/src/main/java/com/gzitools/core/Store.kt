@@ -23,6 +23,10 @@ class Store(ctx: Context) {
         get() = p.getBoolean("ov", true)
         set(v) = p.edit().putBoolean("ov", v).apply()
 
+    var miniHudOn: Boolean
+        get() = p.getBoolean("minihud", false)
+        set(v) = p.edit().putBoolean("minihud", v).apply()
+
     var hy: Int
         get() = p.getInt("hy", -1)
         set(v) = p.edit().putInt("hy", v).apply()

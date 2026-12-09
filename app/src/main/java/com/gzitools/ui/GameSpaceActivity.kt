@@ -22,7 +22,7 @@ import com.gzitools.core.TexCfg
 import com.gzitools.overlay.OverlayService
 
 /**
- * Per-game configuration Arena: Pixel Lab, Grafik Burik (Lite Mode), Sensitivity, and Overlay Panel.
+ * Per-game configuration Arena: Filtro de Textura, Escala Gráfica (Lite Mode), Sensitivity, and Overlay Panel.
  */
 class GameSpaceActivity : Activity() {
     private lateinit var store: Store
@@ -35,7 +35,7 @@ class GameSpaceActivity : Activity() {
     private lateinit var burikPane: View
     private lateinit var sensiPane: View
 
-    // Pixel Lab controls
+    // Filtro de Textura controls
     private lateinit var cfg: TexCfg
     private lateinit var sample: SampleView
     private lateinit var seek: SeekBar
@@ -47,7 +47,7 @@ class GameSpaceActivity : Activity() {
     private val chips = mutableListOf<TextView>()
     private var upd = false
 
-    // Grafik Burik controls
+    // Escala Gráfica controls
     private var bOn = false
     private var bLv = 1
     private lateinit var bSample: SampleView
@@ -164,10 +164,10 @@ class GameSpaceActivity : Activity() {
             alpha = if (Engine.supported) 1f else 0.55f
             setOnClickListener {
                 if (Engine.supported) showPane(texPane)
-                else toast("Pixel Lab requer Android 15 ou superior")
+                else toast("Filtro de Textura requer Android 15 ou superior")
             }
         }
-        cTex.add(tx("Pixel Lab (Texturas ANGLE)", 16f, Pal.TEXT, true))
+        cTex.add(tx("Filtro de Textura (Texturas ANGLE)", 16f, Pal.TEXT, true))
         cTex.add(
             tx(
                 if (Engine.supported) "5 níveis de pixel · Bordas Serrilhadas · Salto de LOD"
@@ -183,13 +183,13 @@ class GameSpaceActivity : Activity() {
             alpha = if (Engine.burikSupported) 1f else 0.55f
             setOnClickListener {
                 if (Engine.burikSupported) showPane(burikPane)
-                else toast("Modo Leve (Grafik Burik) requer Android 11 ou superior")
+                else toast("Escala Gráfica requer Android 11 ou superior")
             }
         }
-        cBurik.add(tx("Modo Leve (Grafik Burik)", 16f, Pal.TEXT, true))
+        cBurik.add(tx("Escala Gráfica", 16f, Pal.TEXT, true))
         cBurik.add(
             tx(
-                if (Engine.burikSupported) "Original · Leve (65%) · Extremo (50%) — reduz resolução e trava FPS máximo (por jogo)"
+                if (Engine.burikSupported) "Original · Leve (65%) · Máximo (50%) — reduz resolução e trava FPS máximo (por jogo)"
                 else "Indisponível: requer Android 11+ (seu aparelho: Android ${Build.VERSION.RELEASE})",
                 12f,
                 if (Engine.burikSupported) Pal.MUTED else Pal.WARN
@@ -201,7 +201,7 @@ class GameSpaceActivity : Activity() {
         val cSensi = card(accent = true).apply {
             setOnClickListener { showPane(sensiPane) }
         }
-        cSensi.add(tx("Sensibilidade (Ponteiro)", 16f, Pal.TEXT, true))
+        cSensi.add(tx("Toque & Sensibilidade", 16f, Pal.TEXT, true))
         cSensi.add(
             tx("Ajuste fino de sensibilidade X / Y do sistema com restauração automática", 12f, Pal.MUTED),
             t = 4
@@ -213,13 +213,26 @@ class GameSpaceActivity : Activity() {
         val panelTxt = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         panelTxt.add(tx("Painel Flutuante em Jogo", 16f, Pal.TEXT, true))
         panelTxt.add(
-            tx("Alça lateral com FPS, CPU, Temp, Áudio, Brilho, Mira, Resolução, Sensi e Refresh Rate", 11f, Pal.MUTED),
+            tx("Alça lateral com FPS, CPU, Temp, Áudio, Brilho, Mira, Resolução, Toque e Refresh Rate", 11f, Pal.MUTED),
             t = 3
         )
         panelRow.add(panelTxt, w = 0, weight = 1f, r = 10)
         panelRow.add(styledSwitch(store.overlayOn) { store.overlayOn = it }, w = WRAP)
         cPanel.add(panelRow)
         rightCol.add(cPanel, t = 10)
+
+        val cMini = card(accent = false)
+        val miniRow = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
+        val miniTxt = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        miniTxt.add(tx("Mini HUD Compacto", 15f, Pal.TEXT, true))
+        miniTxt.add(
+            tx("Mostra FPS, temperatura e RAM em uma barra discreta no topo (ligue ou desligue quando quiser)", 11f, Pal.MUTED),
+            t = 3
+        )
+        miniRow.add(miniTxt, w = 0, weight = 1f, r = 10)
+        miniRow.add(styledSwitch(store.miniHudOn) { store.miniHudOn = it }, w = WRAP)
+        cMini.add(miniRow)
+        rightCol.add(cMini, t = 10)
 
         val sc = ScrollView(this).apply {
             isVerticalScrollBarEnabled = false
@@ -261,7 +274,7 @@ class GameSpaceActivity : Activity() {
         }
 
         val left = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        left.add(subHeader("Pixel Lab") { showPane(menuPane) })
+        left.add(subHeader("Filtro de Textura") { showPane(menuPane) })
         sample = SampleView(this)
         left.add(sample, w = MATCH, h = 0, weight = 1f, t = 10, b = 10)
 
@@ -271,7 +284,7 @@ class GameSpaceActivity : Activity() {
                 renderTexture()
             }
         }
-        left.add(toggleCard(gameName, "Ativar Pixel Lab em $gameName", swEnable))
+        left.add(toggleCard(gameName, "Ativar Filtro de Textura em $gameName", swEnable))
         root.add(left, w = 0, h = MATCH, weight = 0.42f)
 
         val rightCol = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -281,7 +294,7 @@ class GameSpaceActivity : Activity() {
             background = shape(Pal.CARD, dp(20).toFloat(), Pal.LINE, dp(1))
             setPadding(dp(4), dp(4), dp(4), dp(4))
         }
-        listOf("Suave", "Arcade", "Block Max", "Manual").forEachIndexed { idx, label ->
+        listOf("Suave", "Arcade", "Bloco Máximo", "Manual").forEachIndexed { idx, label ->
             val chip = tx(label, 12f, Pal.TEXT, true).apply {
                 gravity = Gravity.CENTER
                 setPadding(0, dp(8), 0, dp(8))
@@ -360,7 +373,7 @@ class GameSpaceActivity : Activity() {
         rightCol.add(tx("• As alterações têm efeito após reabrir o jogo (o botão JOGAR reinicia automaticamente).", 11f, Pal.MUTED), t = 8)
 
         val btRow = LinearLayout(this)
-        btRow.add(btn("↺  Normal", primary = false) { resetAllTexture() }, w = WRAP, r = 10)
+        btRow.add(btn("Normal", primary = false) { resetAllTexture() }, w = WRAP, r = 10)
         btRow.add(btn("Aplicar", primary = true) { saveTexture() }, w = 0, weight = 1f)
         rightCol.add(btRow, t = 14)
 
@@ -378,7 +391,7 @@ class GameSpaceActivity : Activity() {
         }
 
         val left = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        left.add(subHeader("Modo Leve (Burik)") { showPane(menuPane) })
+        left.add(subHeader("Escala Gráfica") { showPane(menuPane) })
         bSample = SampleView(this)
         left.add(bSample, w = MATCH, h = 0, weight = 1f, t = 10, b = 10)
 
@@ -388,7 +401,7 @@ class GameSpaceActivity : Activity() {
                 renderBurik()
             }
         }
-        left.add(toggleCard(gameName, "Ativar Modo Leve em $gameName", bEnable))
+        left.add(toggleCard(gameName, "Ativar Escala Gráfica em $gameName", bEnable))
         root.add(left, w = 0, h = MATCH, weight = 0.42f)
 
         val rightCol = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -456,7 +469,7 @@ class GameSpaceActivity : Activity() {
         rightCol.add(tx("• Configurado individualmente para este jogo.", 11f, Pal.MUTED), t = 8)
 
         val btRow = LinearLayout(this)
-        btRow.add(btn("↺  Original", primary = false) { resetBurik() }, w = WRAP, r = 10)
+        btRow.add(btn("Original", primary = false) { resetBurik() }, w = WRAP, r = 10)
         btRow.add(btn("Aplicar", primary = true) { saveBurik() }, w = 0, weight = 1f)
         rightCol.add(btRow, t = 16)
 
@@ -473,7 +486,7 @@ class GameSpaceActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(20), dp(14), dp(20), dp(14))
         }
-        root.add(subHeader("Sensibilidade (Ponteiro)") { showPane(menuPane) })
+        root.add(subHeader("Toque & Sensibilidade") { showPane(menuPane) })
 
         val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         sEnable = styledSwitch { on ->
@@ -634,8 +647,8 @@ class GameSpaceActivity : Activity() {
                     toast("Falha ao aplicar. Verifique se o Shizuku está ativo.")
                 } else {
                     rootFl.banner(
-                        if (cfg.enabled) "Pixel Lab ${Engine.LEVELS[cfg.level]} salvo"
-                        else "Pixel Lab desativado"
+                        if (cfg.enabled) "Filtro de Textura ${Engine.LEVELS[cfg.level]} salvo"
+                        else "Filtro de Textura desativado"
                     )
                 }
             }
@@ -650,7 +663,7 @@ class GameSpaceActivity : Activity() {
             val res = Engine.apply(this, pkg, cfg)
             runOnUiThread {
                 if (res.startsWith("ERROR")) toast("Falha. Verifique o Shizuku.")
-                else rootFl.banner("Pixel Lab restaurado para Normal")
+                else rootFl.banner("Filtro de Textura restaurado para Normal")
             }
         }.start()
     }
@@ -666,8 +679,8 @@ class GameSpaceActivity : Activity() {
                     toast("Falha. Verifique Shizuku e Android 11+.")
                 } else {
                     rootFl.banner(
-                        if (lv == 0) "Modo Leve desativado (Original)"
-                        else "Modo Leve ${Engine.BURIK[lv]} ativo"
+                        if (lv == 0) "Escala Gráfica desativado (Original)"
+                        else "Escala Gráfica ${Engine.BURIK[lv]} ativo"
                     )
                 }
             }
@@ -682,7 +695,7 @@ class GameSpaceActivity : Activity() {
         renderBurik()
         Thread {
             Engine.resetBurik(listOf(pkg))
-            runOnUiThread { rootFl.banner("Modo Leve restaurado para Original") }
+            runOnUiThread { rootFl.banner("Escala Gráfica restaurado para Original") }
         }.start()
     }
 

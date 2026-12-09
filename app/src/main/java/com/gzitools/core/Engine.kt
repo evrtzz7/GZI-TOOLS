@@ -11,7 +11,7 @@ import android.provider.Settings
  */
 object Engine {
     val LEVELS = listOf("Normal", "Suave", "8-Bit", "Bloco", "Mosaico")
-    val BURIK = listOf("Original", "Leve", "Extremo")
+    val BURIK = listOf("Original", "Leve", "Máximo")
     val BURIK_F = floatArrayOf(1.0f, 0.65f, 0.5f)
 
     private const val ANGLE_PKGS_KEY = "angle_gl_driver_selection_pkgs"
@@ -288,4 +288,16 @@ object Engine {
     }
 
     fun forceStop(pkg: String): String = ShizukuShell.sh("am force-stop $pkg")
+
+    fun cleanRam(ctx: Context): Long {
+        ShizukuShell.sh("am kill-all; pm trim-caches 512M")
+        return try {
+            val am = ctx.getSystemService(Context.ACTIVITY_SERVICE) as android.app.ActivityManager
+            val mi = android.app.ActivityManager.MemoryInfo()
+            am.getMemoryInfo(mi)
+            mi.availMem / (1024L * 1024L)
+        } catch (_: Throwable) {
+            -1L
+        }
+    }
 }
