@@ -25,32 +25,31 @@ import android.widget.TextView
 import com.gzitools.R
 
 object Pal {
-    val BG = Color.parseColor("#08090A")
-    val CARD = Color.parseColor("#0F1113")
-    val CARD2 = Color.parseColor("#14171A")
-    val LINE = Color.parseColor("#23272B")
-    val LINE2 = Color.parseColor("#31363B")
+    val BG = Color.parseColor("#040907")
+    val CARD = Color.parseColor("#0A1510")
+    val CARD2 = Color.parseColor("#102119")
+    val LINE = Color.parseColor("#1B392B")
+    val LINE2 = LINE
 
-    val RED = Color.parseColor("#E23B2E")
-    val RED_HI = Color.parseColor("#F04A3C")
-    val RED_DIM = Color.parseColor("#8E2A22")
-    val RED_SOFT = Color.argb(28, 226, 59, 46)
-    val ON_RED = Color.parseColor("#F5F7F8")
+    val GREEN = Color.parseColor("#39FF88")
+    val GREEN_SOFT = Color.argb(28, 57, 255, 136)
+    val GREEN_D = Color.parseColor("#12703E")
+    val ON_GREEN = Color.parseColor("#02160B")
 
-    val STEEL = Color.parseColor("#8A939C")
-    val STEEL_HI = Color.parseColor("#B4BCC4")
+    // Aliases para compatibilidade com os componentes v2.3.0
+    val RED = GREEN
+    val RED_HI = GREEN
+    val RED_DIM = GREEN_D
+    val RED_SOFT = GREEN_SOFT
+    val ON_RED = ON_GREEN
+    val STEEL = Color.parseColor("#85A996")
+    val STEEL_HI = Color.parseColor("#ECFDF3")
 
-    // Compatibility aliases
-    val GREEN = RED
-    val GREEN_SOFT = RED_SOFT
-    val GREEN_D = RED_DIM
-    val ON_GREEN = ON_RED
-
-    val TEXT = Color.parseColor("#E4E7EA")
-    val MUTED = Color.parseColor("#8A939C")
-    val WARN = Color.parseColor("#FFB020")
-    val BAD = Color.parseColor("#FF5A6E")
-    val CYAN = STEEL_HI
+    val TEXT = Color.parseColor("#ECFDF3")
+    val MUTED = Color.parseColor("#85A996")
+    val WARN = Color.parseColor("#FFC24D")
+    val BAD = Color.parseColor("#FF6B6B")
+    val CYAN = Color.parseColor("#38E8FF")
 }
 
 const val MATCH = -1
@@ -98,7 +97,7 @@ fun chamferOutline(cut: Float, diag: Boolean): ViewOutlineProvider =
 class ChamferBg(
     private val cut: Float,
     private val sw: Float,
-    fillColor: Int = Color.argb(242, 15, 17, 19),
+    fillColor: Int = Color.argb(240, 10, 21, 16),
     private val strokeColor: Int = Pal.LINE2,
     private val glowOn: Boolean = false,
     private val diag: Boolean = true
@@ -108,7 +107,7 @@ class ChamferBg(
         style = Paint.Style.FILL
     }
     private val glow = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.argb(46, 226, 59, 46)
+        color = Color.argb(46, 57, 255, 136)
         style = Paint.Style.STROKE
         strokeWidth = sw * 3f
     }
@@ -144,7 +143,7 @@ class ChamferBg(
 
 class GridBg(ctx: Context) : View(ctx) {
     private val gp = Paint().apply {
-        color = Color.argb(9, 200, 205, 212)
+        color = Color.argb(12, 57, 255, 136)
         strokeWidth = 1f
     }
     private val glow1 = Paint()
@@ -156,7 +155,7 @@ class GridBg(ctx: Context) : View(ctx) {
         val wf = w.toFloat()
         glow1.shader = RadialGradient(
             wf * 0.25f, 0f, wf * 0.85f,
-            Color.argb(22, 226, 59, 46), 0, Shader.TileMode.CLAMP
+            Color.argb(24, 57, 255, 136), 0, Shader.TileMode.CLAMP
         )
     }
 
@@ -180,7 +179,7 @@ class GridBg(ctx: Context) : View(ctx) {
 
 class Stripes(ctx: Context) : View(ctx) {
     private val p = Paint().apply {
-        color = Color.argb(10, 200, 205, 212)
+        color = Color.argb(10, 57, 255, 136)
         strokeWidth = ctx.dp(2).toFloat()
     }
     private val step = ctx.dp(16).toFloat()
@@ -264,7 +263,7 @@ fun Context.styledSwitch(checked: Boolean = false, onChanged: (Boolean) -> Unit)
         )
         trackTintList = ColorStateList(
             arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
-            intArrayOf(Color.argb(110, 226, 59, 46), Pal.LINE2)
+            intArrayOf(Pal.GREEN_D, Pal.LINE)
         )
         setOnCheckedChangeListener { _, isChecked -> onChanged(isChecked) }
     }

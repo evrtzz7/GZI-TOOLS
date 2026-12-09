@@ -16,6 +16,7 @@ import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
 import com.gzitools.core.Engine
+import com.gzitools.core.GameCmdCfg
 import com.gzitools.core.ShizukuShell
 import com.gzitools.core.Store
 import com.gzitools.core.TexCfg
@@ -47,14 +48,22 @@ class GameSpaceActivity : Activity() {
     private val chips = mutableListOf<TextView>()
     private var upd = false
 
-    // Escala Gráfica controls
+    // Downscale & cmd game controls
     private var bOn = false
-    private var bLv = 1
+    private var bDsPct = 100
+    private var bMode = 0
+    private var bFps = -1
+    private var bBoost = false
+    private var bAngle = false
     private lateinit var bSample: SampleView
     private lateinit var bSeek: SeekBar
     private lateinit var bEnable: Switch
+    private lateinit var bSwBoost: Switch
+    private lateinit var bSwAngle: Switch
     private lateinit var bName: TextView
     private val bChips = mutableListOf<TextView>()
+    private val bModeChips = mutableListOf<TextView>()
+    private val bFpsChips = mutableListOf<TextView>()
     private var bUpd = false
 
     // Sensitivity controls
@@ -80,8 +89,12 @@ class GameSpaceActivity : Activity() {
         pkg = extraPkg
         store = Store(this)
         cfg = if (store.has(pkg)) store.cfg(pkg) else store.cfg(pkg).copy(enabled = true)
-        bLv = store.burikLv(pkg)
         bOn = store.burikOn(pkg)
+        bDsPct = store.gameDownscale(pkg)
+        bMode = store.gameMode(pkg)
+        bFps = store.gameFpsCap(pkg)
+        bBoost = store.gameLoadingBoost(pkg)
+        bAngle = store.gameUseAngle(pkg)
         sOn = store.sensiOn
         sX = store.sensiX
         sY = store.sensiY
@@ -186,10 +199,10 @@ class GameSpaceActivity : Activity() {
                 else toast("Escala Gráfica requer Android 11 ou superior")
             }
         }
-        cBurik.add(tx("Escala Gráfica", 16f, Pal.TEXT, true))
+        cBurik.add(tx("Downscale & cmd game", 16f, Pal.TEXT, true))
         cBurik.add(
             tx(
-                if (Engine.burikSupported) "Original · Leve (65%) · Máximo (50%) — reduz resolução e trava FPS máximo (por jogo)"
+                if (Engine.burikSupported) "Escala 30%–100%, modo GameManager, trava de FPS, boost de carregamento e ANGLE"
                 else "Indisponível: requer Android 11+ (seu aparelho: Android ${Build.VERSION.RELEASE})",
                 12f,
                 if (Engine.burikSupported) Pal.MUTED else Pal.WARN
@@ -233,6 +246,32 @@ class GameSpaceActivity : Activity() {
         miniRow.add(styledSwitch(store.miniHudOn) { store.miniHudOn = it }, w = WRAP)
         cMini.add(miniRow)
         rightCol.add(cMini, t = 10)
+
+        val cNotif = card(accent = false)
+        val notifRow = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
+        val notifTxt = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        notifTxt.add(tx("Bloqueio de Notificações", 15f, Pal.TEXT, true))
+        notifTxt.add(
+            tx("Silencia notificações flutuantes durante a partida e restaura ao sair", 11f, Pal.MUTED),
+            t = 3
+        )
+        notifRow.add(notifTxt, w = 0, weight = 1f, r = 10)
+        notifRow.add(styledSwitch(store.notifBlockOn) { store.notifBlockOn = it }, w = WRAP)
+        cNotif.add(notifRow)
+        rightCol.add(cNotif, t = 10)
+
+        val cSum = card(accent = false)
+        val sumRow = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
+        val sumTxt = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        sumTxt.add(tx("Resumo da Sessão", 15f, Pal.TEXT, true))
+        sumTxt.add(
+            tx("Opcional: exibe FPS médio, mínimo e pico de temperatura ao encerrar o jogo", 11f, Pal.MUTED),
+            t = 3
+        )
+        sumRow.add(sumTxt, w = 0, weight = 1f, r = 10)
+        sumRow.add(styledSwitch(store.sessionSummaryOn) { store.sessionSummaryOn = it }, w = WRAP)
+        cSum.add(sumRow)
+        rightCol.add(cSum, t = 10)
 
         val sc = ScrollView(this).apply {
             isVerticalScrollBarEnabled = false
@@ -391,7 +430,7 @@ class GameSpaceActivity : Activity() {
         }
 
         val left = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        left.add(subHeader("Escala Gráfica") { showPane(menuPane) })
+        left.add(subHeader("Downscale & cmd game") { showPane(menuPane) })
         bSample = SampleView(this)
         left.add(bSample, w = MATCH, h = 0, weight = 1f, t = 10, b = 10)
 
@@ -401,42 +440,81 @@ class GameSpaceActivity : Activity() {
                 renderBurik()
             }
         }
-        left.add(toggleCard(gameName, "Ativar Escala Gráfica em $gameName", bEnable))
+        left.add(toggleCard(gameName, "Ativar Downscale / cmd game em $gameName", bEnable))
         root.add(left, w = 0, h = MATCH, weight = 0.42f)
 
         val rightCol = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
 
-        val chipBar = LinearLayout(this).apply {
-            background = shape(Pal.CARD, dp(20).toFloat(), Pal.LINE, dp(1))
+        // 1. GameManager Mode
+        rightCol.add(tx("MODO DO GAMEMANAGER (cmd game mode)", 10f, Pal.GREEN, true).apply {
+            letterSpacing = 0.14f
+        })
+        val modeBar = LinearLayout(this).apply {
+            background = shape(Pal.CARD, dp(16).toFloat(), Pal.LINE, dp(1))
             setPadding(dp(4), dp(4), dp(4), dp(4))
         }
-        Engine.BURIK.forEachIndexed { idx, label ->
-            val chip = tx(label, 12f, Pal.TEXT, true).apply {
+        bModeChips.clear()
+        Engine.GAME_MODES.forEachIndexed { idx, label ->
+            val chip = tx(label, 11f, Pal.TEXT, true).apply {
                 gravity = Gravity.CENTER
-                setPadding(0, dp(8), 0, dp(8))
+                setPadding(0, dp(7), 0, dp(7))
                 setOnClickListener {
-                    bLv = idx
+                    bMode = idx
+                    renderBurik()
+                }
+            }
+            bModeChips.add(chip)
+            modeBar.add(chip, w = 0, weight = 1f)
+        }
+        rightCol.add(modeBar, t = 6)
+
+        // 2. Downscale quick chips + slider
+        val quickPcts = listOf(100, 85, 75, 65, 50)
+        val chipBar = LinearLayout(this).apply {
+            background = shape(Pal.CARD, dp(16).toFloat(), Pal.LINE, dp(1))
+            setPadding(dp(4), dp(4), dp(4), dp(4))
+        }
+        bChips.clear()
+        quickPcts.forEach { pct ->
+            val chip = tx(if (pct == 100) "100%" else "$pct%", 11.5f, Pal.TEXT, true).apply {
+                gravity = Gravity.CENTER
+                setPadding(0, dp(7), 0, dp(7))
+                setOnClickListener {
+                    bDsPct = pct
                     renderBurik()
                 }
             }
             bChips.add(chip)
             chipBar.add(chip, w = 0, weight = 1f)
         }
-        rightCol.add(chipBar)
+        rightCol.add(chipBar, t = 10)
 
         val lvRow = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
-        lvRow.add(tx("Nível de Redução", 13f, Pal.TEXT, true), w = 0, weight = 1f)
-        bName = tx("", 13f, Pal.GREEN, true)
-        lvRow.add(bName, w = WRAP)
-        rightCol.add(lvRow, t = 12)
+        lvRow.add(tx("Escala Downscale (--downscale)", 13f, Pal.TEXT, true), w = 0, weight = 1f)
+        val minusBtn = btn("-", primary = false) {
+            bDsPct = (bDsPct - 1).coerceIn(30, 100)
+            renderBurik()
+        }.apply { setPadding(dp(12), dp(4), dp(12), dp(4)) }
+        val plusBtn = btn("+", primary = false) {
+            bDsPct = (bDsPct + 1).coerceIn(30, 100)
+            renderBurik()
+        }.apply { setPadding(dp(12), dp(4), dp(12), dp(4)) }
+        bName = tx("", 13f, Pal.GREEN, true).apply {
+            gravity = Gravity.CENTER
+            minWidth = dp(58)
+        }
+        lvRow.add(minusBtn, w = WRAP, r = 6)
+        lvRow.add(bName, w = WRAP, r = 6)
+        lvRow.add(plusBtn, w = WRAP)
+        rightCol.add(lvRow, t = 10)
 
         bSeek = SeekBar(this).apply {
-            max = 2
+            max = 70
             tintSeek(this)
             setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                 override fun onProgressChanged(s: SeekBar?, p: Int, user: Boolean) {
                     if (!bUpd && user) {
-                        bLv = p
+                        bDsPct = (100 - p).coerceIn(30, 100)
                         renderBurik()
                     }
                 }
@@ -447,7 +525,7 @@ class GameSpaceActivity : Activity() {
         rightCol.add(bSeek, t = 4)
 
         val labels = LinearLayout(this)
-        Engine.BURIK.forEachIndexed { i, n ->
+        listOf("100% (Original)", "65% (Leve)", "30% (Extremo)").forEachIndexed { i, n ->
             val tv = tx(n, 10f, Pal.MUTED).apply {
                 gravity = when (i) {
                     0 -> Gravity.START
@@ -459,19 +537,46 @@ class GameSpaceActivity : Activity() {
         }
         rightCol.add(labels, l = 4, r = 4)
 
-        val note = card()
-        note.add(tx("Ideal para Android 11+ (ou aparelhos abaixo do Android 15)", 13f, Pal.TEXT, true))
-        note.add(
-            tx("Reduz a escala interna de renderização do jogo (Leve 65%, Extremo 50%) para aliviar a GPU e estabilizar o FPS no máximo suportado pela tela.", 11f, Pal.MUTED),
-            t = 4
-        )
-        rightCol.add(note, t = 12)
-        rightCol.add(tx("• Configurado individualmente para este jogo.", 11f, Pal.MUTED), t = 8)
+        // 3. FPS Cap
+        rightCol.add(tx("TRAVA DE FPS (--fps)", 10f, Pal.GREEN, true).apply {
+            letterSpacing = 0.14f
+        }, t = 12)
+        val fpsBar = LinearLayout(this).apply {
+            background = shape(Pal.CARD, dp(16).toFloat(), Pal.LINE, dp(1))
+            setPadding(dp(4), dp(4), dp(4), dp(4))
+        }
+        bFpsChips.clear()
+        Engine.FPS_OPTIONS.forEach { fpsVal ->
+            val lbl = when (fpsVal) {
+                -1 -> "Máx Tela"
+                0 -> "Sem Trava"
+                else -> "$fpsVal"
+            }
+            val chip = tx(lbl, 11f, Pal.TEXT, true).apply {
+                gravity = Gravity.CENTER
+                setPadding(0, dp(7), 0, dp(7))
+                setOnClickListener {
+                    bFps = fpsVal
+                    renderBurik()
+                }
+            }
+            bFpsChips.add(chip)
+            fpsBar.add(chip, w = 0, weight = 1f)
+        }
+        rightCol.add(fpsBar, t = 6)
+
+        // 4. Optional cmd game flags
+        bSwBoost = styledSwitch { on -> if (!bUpd) bBoost = on }
+        bSwAngle = styledSwitch { on -> if (!bUpd) bAngle = on }
+        val optRow = LinearLayout(this)
+        optRow.add(toggleCard("Boost Carregamento", "--loading-boost 3000ms", bSwBoost), w = 0, weight = 1f, r = 6)
+        optRow.add(toggleCard("ANGLE (GameManager)", "--use-angle true", bSwAngle), w = 0, weight = 1f, l = 6)
+        rightCol.add(optRow, t = 10)
 
         val btRow = LinearLayout(this)
-        btRow.add(btn("Original", primary = false) { resetBurik() }, w = WRAP, r = 10)
+        btRow.add(btn("Resetar", primary = false) { resetBurik() }, w = WRAP, r = 10)
         btRow.add(btn("Aplicar", primary = true) { saveBurik() }, w = 0, weight = 1f)
-        rightCol.add(btRow, t = 16)
+        rightCol.add(btRow, t = 14)
 
         val sc = ScrollView(this).apply {
             isVerticalScrollBarEnabled = false
@@ -616,13 +721,27 @@ class GameSpaceActivity : Activity() {
 
     private fun renderBurik() {
         bUpd = true
-        bSample.updateScale(Engine.BURIK_F[bLv])
-        bSeek.progress = bLv
+        bSample.updateScale(bDsPct / 100f)
+        bSeek.progress = (100 - bDsPct).coerceIn(0, 70)
         bEnable.isChecked = bOn
-        bName.text = Engine.BURIK[bLv]
-        bChips.forEachIndexed { idx, tv ->
-            val on = idx == bLv
-            tv.background = if (on) shape(Pal.GREEN, dp(16).toFloat()) else null
+        bSwBoost.isChecked = bBoost
+        bSwAngle.isChecked = bAngle
+        bName.text = if (bDsPct == 100) "100% (Original)" else "$bDsPct%"
+
+        val quickPcts = listOf(100, 85, 75, 65, 50)
+        bChips.forEachIndexed { i, tv ->
+            val on = quickPcts[i] == bDsPct
+            tv.background = if (on) shape(Pal.GREEN, dp(12).toFloat()) else null
+            tv.setTextColor(if (on) Pal.ON_GREEN else Pal.TEXT)
+        }
+        bModeChips.forEachIndexed { i, tv ->
+            val on = i == bMode
+            tv.background = if (on) shape(Pal.GREEN, dp(12).toFloat()) else null
+            tv.setTextColor(if (on) Pal.ON_GREEN else Pal.TEXT)
+        }
+        bFpsChips.forEachIndexed { i, tv ->
+            val on = Engine.FPS_OPTIONS[i] == bFps
+            tv.background = if (on) shape(Pal.GREEN, dp(12).toFloat()) else null
             tv.setTextColor(if (on) Pal.ON_GREEN else Pal.TEXT)
         }
         bUpd = false
@@ -670,17 +789,21 @@ class GameSpaceActivity : Activity() {
 
     private fun saveBurik() {
         store.setBurikOn(pkg, bOn)
-        store.setBurikLv(pkg, bLv)
-        val lv = if (bOn) bLv else 0
+        store.setGameDownscale(pkg, bDsPct)
+        store.setGameMode(pkg, bMode)
+        store.setGameFpsCap(pkg, bFps)
+        store.setGameLoadingBoost(pkg, bBoost)
+        store.setGameUseAngle(pkg, bAngle)
+        val cmdCfg = GameCmdCfg(bOn, bDsPct, bMode, bFps, bBoost, bAngle)
         Thread {
-            val ok = Engine.applyBurik(this, pkg, lv)
+            val ok = Engine.applyGameCmd(this, pkg, cmdCfg)
             runOnUiThread {
                 if (!ok) {
                     toast("Falha. Verifique Shizuku e Android 11+.")
                 } else {
                     rootFl.banner(
-                        if (lv == 0) "Escala Gráfica desativado (Original)"
-                        else "Escala Gráfica ${Engine.BURIK[lv]} ativo"
+                        if (!bOn) "Downscale / cmd game desativado"
+                        else "cmd game salvo (${Engine.GAME_MODES[bMode]} · $bDsPct%)"
                     )
                 }
             }
@@ -689,13 +812,21 @@ class GameSpaceActivity : Activity() {
 
     private fun resetBurik() {
         bOn = false
-        bLv = 0
+        bDsPct = 100
+        bMode = 0
+        bFps = -1
+        bBoost = false
+        bAngle = false
         store.setBurikOn(pkg, false)
-        store.setBurikLv(pkg, 0)
+        store.setGameDownscale(pkg, 100)
+        store.setGameMode(pkg, 0)
+        store.setGameFpsCap(pkg, -1)
+        store.setGameLoadingBoost(pkg, false)
+        store.setGameUseAngle(pkg, false)
         renderBurik()
         Thread {
             Engine.resetBurik(listOf(pkg))
-            runOnUiThread { rootFl.banner("Escala Gráfica restaurado para Original") }
+            runOnUiThread { rootFl.banner("cmd game restaurado para o padrão") }
         }.start()
     }
 
@@ -723,7 +854,15 @@ class GameSpaceActivity : Activity() {
         }
         rootFl.banner("Preparando $gameName...")
         val tex = store.cfg(pkg)
-        val burikLv = if (store.burikOn(pkg)) store.burikLv(pkg) else 0
+        val cmdCfg = GameCmdCfg(
+            enabled = store.burikOn(pkg),
+            downscalePct = store.gameDownscale(pkg),
+            modeIdx = store.gameMode(pkg),
+            fpsCap = store.gameFpsCap(pkg),
+            loadingBoost = store.gameLoadingBoost(pkg),
+            useAngle = store.gameUseAngle(pkg)
+        )
+        val useNotifBlock = store.notifBlockOn
         val useSensi = store.sensiOn
         val sx = store.sensiX
         val sy = store.sensiY
@@ -739,7 +878,10 @@ class GameSpaceActivity : Activity() {
         Thread {
             Engine.apply(this, pkg, tex)
             if (Engine.burikSupported) {
-                Engine.applyBurik(this, pkg, burikLv)
+                Engine.applyGameCmd(this, pkg, cmdCfg)
+            }
+            if (useNotifBlock) {
+                Engine.enableGameDnd(this)
             }
             if (useSensi) {
                 Engine.applySensi(this, sx, sy)

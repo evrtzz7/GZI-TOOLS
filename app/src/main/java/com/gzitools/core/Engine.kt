@@ -4,15 +4,31 @@ import android.content.Context
 import android.hardware.display.DisplayManager
 import android.os.Build
 import android.provider.Settings
+import java.util.Locale
+
+data class GameCmdCfg(
+    val enabled: Boolean,
+    val downscalePct: Int,
+    val modeIdx: Int,
+    val fpsCap: Int,
+    val loadingBoost: Boolean,
+    val useAngle: Boolean
+)
 
 /**
- * Core system engine for Pixel Lab (ANGLE), Grafik Burik (downscaling),
- * display resolution/DPI, and pointer sensitivity.
+ * Core system engine for Texture Filter (ANGLE), Downscale / cmd game,
+ * display resolution/DPI, pointer sensitivity, and game DND.
  */
 object Engine {
     val LEVELS = listOf("Normal", "Suave", "8-Bit", "Bloco", "Mosaico")
     val BURIK = listOf("Original", "Leve", "Máximo")
     val BURIK_F = floatArrayOf(1.0f, 0.65f, 0.5f)
+
+    val GAME_MODES = listOf("Personalizado", "Padrão", "Desempenho", "Bateria")
+    val GAME_MODE_ARGS = listOf("custom", "standard", "performance", "battery")
+    val GAME_MODE_NUMS = listOf("custom", "1", "2", "3")
+    val DOWNSCALE_STEPS = listOf(100, 90, 85, 80, 75, 70, 65, 60, 50, 40, 30)
+    val FPS_OPTIONS = listOf(-1, 0, 60, 90, 120)
 
     private const val ANGLE_PKGS_KEY = "angle_gl_driver_selection_pkgs"
     private const val ANGLE_VALS_KEY = "angle_gl_driver_selection_values"
@@ -28,7 +44,8 @@ object Engine {
         "DOWNSCALE_80",
         "DOWNSCALE_60",
         "DOWNSCALE_50",
-        "DOWNSCALE_40"
+        "DOWNSCALE_40",
+        "DOWNSCALE_30"
     )
 
     val supported: Boolean
@@ -119,34 +136,105 @@ object Engine {
             Regex("error|exception|unknown|usage|invalid|not found|denied|unsupported", RegexOption.IGNORE_CASE)
                 .containsMatchIn(out)
 
-    fun applyBurik(ctx: Context, pkg: String, level: Int): Boolean {
+    fun applyGameCmd(ctx: Context, pkg: String, cfg: GameCmdCfg): Boolean {
         if (!burikSupported) return false
-        if (level !in 1..2) {
+        if (!cfg.enabled) {
             resetBurik(listOf(pkg))
             return true
         }
-        val factor = BURIK_F[level]
-        val fps = maxFps(ctx)
+        val modeIdx = cfg.modeIdx.coerceIn(0, GAME_MODE_ARGS.lastIndex)
+        val modeArg = GAME_MODE_ARGS[modeIdx]
+        val modeNum = GAME_MODE_NUMS[modeIdx]
+        val dsPct = cfg.downscalePct.coerceIn(30, 100)
+        val factorStr = String.format(Locale.US, "%.2f", dsPct / 100f)
+        val fpsVal = when (cfg.fpsCap) {
+            -1 -> maxFps(ctx)
+            0 -> 0
+            else -> cfg.fpsCap.coerceIn(30, 144)
+        }
+
         ShizukuShell.sh("cmd game reset $pkg")
-        var out = ShizukuShell.sh("cmd game set --downscale $factor --fps $fps $pkg")
-        var ok = !bad(out)
-        if (ok) {
-            ShizukuShell.sh("cmd game mode custom $pkg")
-            return true
+
+        // If standard mode without custom overrides, just set mode
+        if (modeIdx == 1 && dsPct == 100 && fpsVal == 0 && !cfg.loadingBoost && !cfg.useAngle) {
+            val out = ShizukuShell.sh("cmd game mode standard $pkg")
+            return !bad(out)
         }
-        out = ShizukuShell.sh("cmd game set --mode 2 --downscale $factor --fps $fps $pkg")
-        ok = !bad(out)
-        if (ok) {
-            ShizukuShell.sh("cmd game mode 2 $pkg")
-            return true
+
+        // Build full cmd game set command (Android 13-15+)
+        val flags = mutableListOf<String>()
+        if (modeArg != "custom") flags.add("--mode $modeArg")
+        if (dsPct < 100) flags.add("--downscale $factorStr")
+        if (fpsVal > 0) flags.add("--fps $fpsVal")
+        if (cfg.loadingBoost) flags.add("--loading-boost 3000")
+        if (cfg.useAngle) flags.add("--use-angle true")
+
+        if (flags.isNotEmpty()) {
+            var out = ShizukuShell.sh("cmd game set ${flags.joinToString(" ")} $pkg")
+            if (!bad(out)) {
+                ShizukuShell.sh("cmd game mode $modeArg $pkg")
+                return true
+            }
+            // Retry without Android 14/15 optional flags (--loading-boost / --use-angle)
+            val coreFlags = mutableListOf<String>()
+            if (dsPct < 100) coreFlags.add("--downscale $factorStr")
+            if (fpsVal > 0) coreFlags.add("--fps $fpsVal")
+            if (coreFlags.isNotEmpty()) {
+                out = ShizukuShell.sh("cmd game set ${coreFlags.joinToString(" ")} $pkg")
+                if (!bad(out)) {
+                    ShizukuShell.sh("cmd game mode $modeArg $pkg")
+                    return true
+                }
+                if (modeNum != "custom") {
+                    out = ShizukuShell.sh("cmd game set --mode $modeNum ${coreFlags.joinToString(" ")} $pkg")
+                    if (!bad(out)) {
+                        ShizukuShell.sh("cmd game mode $modeNum $pkg")
+                        return true
+                    }
+                }
+            }
+        } else {
+            val out = ShizukuShell.sh("cmd game mode $modeArg $pkg")
+            if (!bad(out)) return true
         }
-        val compatId = if (level == 1) COMPAT_DOWNSCALE_IDS[1] else COMPAT_DOWNSCALE_IDS[2]
-        val sb = StringBuilder()
-        for (id in COMPAT_DOWNSCALE_IDS) {
-            sb.append("am compat reset $id $pkg\n")
+
+        // Fallback to am compat DOWNSCALE_* for Android 11/12
+        if (dsPct < 100) {
+            val compatId = when {
+                dsPct >= 75 -> "DOWNSCALE_80"
+                dsPct >= 55 -> "DOWNSCALE_60"
+                dsPct >= 45 -> "DOWNSCALE_50"
+                dsPct >= 35 -> "DOWNSCALE_40"
+                else -> "DOWNSCALE_30"
+            }
+            val sb = StringBuilder()
+            for (id in COMPAT_DOWNSCALE_IDS) {
+                sb.append("am compat reset $id $pkg\n")
+            }
+            sb.append("am compat enable $compatId $pkg\n")
+            return ShizukuShell.sh(sb.toString()).contains("Enabled", ignoreCase = true)
         }
-        sb.append("am compat enable $compatId $pkg\n")
-        return ShizukuShell.sh(sb.toString()).contains("Enabled", ignoreCase = true)
+        return false
+    }
+
+    fun applyBurik(ctx: Context, pkg: String, level: Int): Boolean {
+        val ds = when (level) {
+            1 -> 65
+            2 -> 50
+            else -> 100
+        }
+        return applyGameCmd(
+            ctx,
+            pkg,
+            GameCmdCfg(
+                enabled = level in 1..2,
+                downscalePct = ds,
+                modeIdx = 0,
+                fpsCap = -1,
+                loadingBoost = false,
+                useAngle = false
+            )
+        )
     }
 
     fun resetBurik(pkgs: List<String>) {
@@ -155,6 +243,25 @@ object Engine {
             "cmd game reset $p\n" + COMPAT_DOWNSCALE_IDS.joinToString("\n") { "am compat reset $it $p" }
         }
         ShizukuShell.sh(cmd)
+    }
+
+    fun enableGameDnd(ctx: Context) {
+        val st = Store(ctx)
+        val cur = ShizukuShell.sh("settings get global zen_mode").trim().toIntOrNull()
+        if (cur != null && st.prevZenMode == -1) {
+            st.prevZenMode = cur
+        }
+        if (cur == null || cur == 0) {
+            ShizukuShell.sh("cmd notification set_dnd priority")
+        }
+    }
+
+    fun restoreGameDnd(ctx: Context) {
+        val st = Store(ctx)
+        if (st.prevZenMode == 0) {
+            ShizukuShell.sh("cmd notification set_dnd off")
+        }
+        st.prevZenMode = -1
     }
 
     fun sensiValue(x: Int, y: Int): Int {
@@ -250,7 +357,6 @@ object Engine {
             ?: return false to "Falha ao ler tela. Verifique se o Shizuku está ativo."
         var w = w0
         var h = h0
-        // Fix: properly swap width/height to match physical display orientation
         if ((pw < ph) != (w < h)) {
             val tmp = w
             w = h
@@ -284,6 +390,7 @@ object Engine {
         resetBurik(st.games + pkg)
         restoreBase(ctx)
         resetSensi(ctx)
+        restoreGameDnd(ctx)
         st.resoPct = 100
     }
 

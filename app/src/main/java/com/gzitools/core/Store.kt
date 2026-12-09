@@ -27,6 +27,18 @@ class Store(ctx: Context) {
         get() = p.getBoolean("minihud", false)
         set(v) = p.edit().putBoolean("minihud", v).apply()
 
+    var notifBlockOn: Boolean
+        get() = p.getBoolean("notif_blk", false)
+        set(v) = p.edit().putBoolean("notif_blk", v).apply()
+
+    var prevZenMode: Int
+        get() = p.getInt("prev_zen", -1)
+        set(v) = p.edit().putInt("prev_zen", v).apply()
+
+    var sessionSummaryOn: Boolean
+        get() = p.getBoolean("sess_sum", false)
+        set(v) = p.edit().putBoolean("sess_sum", v).apply()
+
     var hy: Int
         get() = p.getInt("hy", -1)
         set(v) = p.edit().putInt("hy", v).apply()
@@ -68,7 +80,7 @@ class Store(ctx: Context) {
         get() = p.getInt("xh.oy", 0).coerceIn(-60, 60)
         set(v) = p.edit().putInt("xh.oy", v.coerceIn(-60, 60)).apply()
 
-    // Per-game Grafik Burik settings (with fallback to legacy global keys)
+    // Per-game Downscale & cmd game settings (with fallback to legacy keys)
     fun burikOn(pkg: String): Boolean =
         if (p.contains("$pkg.bk.on")) p.getBoolean("$pkg.bk.on", false)
         else p.getBoolean("bk.on", false)
@@ -83,6 +95,37 @@ class Store(ctx: Context) {
 
     fun setBurikLv(pkg: String, v: Int) {
         p.edit().putInt("$pkg.bk.lv", v).putInt("bk.lv", v).apply()
+    }
+
+    fun gameDownscale(pkg: String): Int =
+        p.getInt("$pkg.gm.ds", 100).coerceIn(30, 100)
+
+    fun setGameDownscale(pkg: String, pct: Int) {
+        p.edit().putInt("$pkg.gm.ds", pct.coerceIn(30, 100)).apply()
+    }
+
+    fun gameMode(pkg: String): Int = p.getInt("$pkg.gm.mode", 0).coerceIn(0, 3)
+
+    fun setGameMode(pkg: String, mode: Int) {
+        p.edit().putInt("$pkg.gm.mode", mode.coerceIn(0, 3)).apply()
+    }
+
+    fun gameFpsCap(pkg: String): Int = p.getInt("$pkg.gm.fps", -1)
+
+    fun setGameFpsCap(pkg: String, fps: Int) {
+        p.edit().putInt("$pkg.gm.fps", fps).apply()
+    }
+
+    fun gameLoadingBoost(pkg: String): Boolean = p.getBoolean("$pkg.gm.boost", false)
+
+    fun setGameLoadingBoost(pkg: String, on: Boolean) {
+        p.edit().putBoolean("$pkg.gm.boost", on).apply()
+    }
+
+    fun gameUseAngle(pkg: String): Boolean = p.getBoolean("$pkg.gm.angle", false)
+
+    fun setGameUseAngle(pkg: String, on: Boolean) {
+        p.edit().putBoolean("$pkg.gm.angle", on).apply()
     }
 
     var sensiOn: Boolean

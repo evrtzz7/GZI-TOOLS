@@ -87,7 +87,7 @@ class MainActivity : Activity() {
 
         val titleBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         titleBox.add(tx("GZI TOOLS", 22f, Pal.TEXT, true).apply { letterSpacing = 0.16f })
-        titleBox.add(tx("OPEN SOURCE  //  v2.3.0", 9f, Pal.GREEN, true).apply {
+        titleBox.add(tx("OPEN SOURCE  //  v2.4.0", 9f, Pal.GREEN, true).apply {
             letterSpacing = 0.18f
         }, t = 2)
         header.add(titleBox, w = 0, weight = 1f, l = 12)
@@ -292,10 +292,10 @@ class MainActivity : Activity() {
         val badges = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
         val texCfg = store.cfg(pkg)
         if (Engine.supported && texCfg.enabled) {
-            badges.add(pill("PIXEL LAB · ${Engine.LEVELS[texCfg.level]}"), w = WRAP, r = 6)
+            badges.add(pill("TEXTURA · ${Engine.LEVELS[texCfg.level]}"), w = WRAP, r = 6)
         }
         if (Engine.burikSupported && store.burikOn(pkg)) {
-            badges.add(pill("BURIK · ${Engine.BURIK[store.burikLv(pkg)]}"), w = WRAP, r = 6)
+            badges.add(pill("DOWNSCALE · ${store.gameDownscale(pkg)}%"), w = WRAP, r = 6)
         }
         if (store.sensiOn) {
             badges.add(pill("SENSI", Pal.CYAN, Color.argb(28, 56, 232, 255)), w = WRAP, r = 6)
@@ -456,7 +456,7 @@ class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(20), dp(14), dp(20), dp(10))
         }
-        box.add(tx("GZI TOOLS v2.3.0-oss", 15f, Pal.GREEN, true))
+        box.add(tx("GZI TOOLS v2.4.0-oss", 15f, Pal.GREEN, true))
         box.add(
             tx("Projeto Open Source sob Licença MIT. Código limpo, sem gateways de pagamento, sem telemetria.", 12f, Pal.MUTED),
             t = 4, b = 12
@@ -475,7 +475,17 @@ class MainActivity : Activity() {
         val miniRow = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
         miniRow.add(tx("Mini HUD compacto (FPS · °C · RAM)", 13f, Pal.TEXT), w = 0, weight = 1f, r = 8)
         miniRow.add(styledSwitch(store.miniHudOn) { store.miniHudOn = it }, w = WRAP)
-        box.add(miniRow, b = 14)
+        box.add(miniRow, b = 10)
+
+        val notifRow = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
+        notifRow.add(tx("Bloquear notificações em jogo", 13f, Pal.TEXT), w = 0, weight = 1f, r = 8)
+        notifRow.add(styledSwitch(store.notifBlockOn) { store.notifBlockOn = it }, w = WRAP)
+        box.add(notifRow, b = 10)
+
+        val sumRow = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
+        sumRow.add(tx("Resumo da sessão ao sair (FPS · °C)", 13f, Pal.TEXT), w = 0, weight = 1f, r = 8)
+        sumRow.add(styledSwitch(store.sessionSummaryOn) { store.sessionSummaryOn = it }, w = WRAP)
+        box.add(sumRow, b = 14)
 
         val resetBtn = btn("REVERTER TODOS OS AJUSTES", primary = false) {
             Thread {
