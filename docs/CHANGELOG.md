@@ -1,4 +1,4 @@
-# GZI TOOLS — versão 2.3.0-oss
+# GZI TOOLS — versão 2.4.0-oss
 
 ## O que há de novo
 
