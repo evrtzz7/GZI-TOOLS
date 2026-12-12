@@ -142,12 +142,34 @@ class Store(ctx: Context) {
 
     fun has(pkg: String): Boolean = p.contains("$pkg.lvl")
 
+    fun gameDnd(pkg: String): Boolean = p.getBoolean("$pkg.dnd", false)
+
+    fun setGameDnd(pkg: String, on: Boolean) {
+        p.edit().putBoolean("$pkg.dnd", on).apply()
+    }
+
+    fun gameHoldBg(pkg: String): Boolean = p.getBoolean("$pkg.hbg", false)
+
+    fun setGameHoldBg(pkg: String, on: Boolean) {
+        p.edit().putBoolean("$pkg.hbg", on).apply()
+    }
+
+    var dndOrig: String
+        get() = p.getString("sess.dnd.orig", "") ?: ""
+        set(v) = p.edit().putString("sess.dnd.orig", v).apply()
+
+    var bgOrig: String
+        get() = p.getString("sess.bg.orig", "") ?: ""
+        set(v) = p.edit().putString("sess.bg.orig", v).apply()
+
     fun cfg(pkg: String): TexCfg = TexCfg(
         enabled = p.getBoolean("$pkg.en", false),
         level = p.getInt("$pkg.lvl", 2),
         sharp = p.getBoolean("$pkg.sh", true),
         hard = p.getBoolean("$pkg.hd", true),
-        drv = p.getBoolean("$pkg.an", true)
+        drv = p.getBoolean("$pkg.an", true),
+        prewarm = p.getBoolean("$pkg.pw", false),
+        gpuQueue = p.getBoolean("$pkg.gq", false)
     )
 
     fun save(pkg: String, c: TexCfg) {
@@ -157,6 +179,8 @@ class Store(ctx: Context) {
             .putBoolean("$pkg.sh", c.sharp)
             .putBoolean("$pkg.hd", c.hard)
             .putBoolean("$pkg.an", c.drv)
+            .putBoolean("$pkg.pw", c.prewarm)
+            .putBoolean("$pkg.gq", c.gpuQueue)
             .apply()
     }
 }

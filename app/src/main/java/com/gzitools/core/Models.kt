@@ -8,5 +8,7 @@ data class TexCfg(
     val level: Int = 2,
     val sharp: Boolean = true,
     val hard: Boolean = true,
-    val drv: Boolean = true
+    val drv: Boolean = true,
+    val prewarm: Boolean = false,
+    val gpuQueue: Boolean = false
 )

@@ -39,6 +39,8 @@ object Engine {
     private const val FEAT_NEAREST = "forceNearestFiltering"
     private const val FEAT_NEAREST_MIP = "forceNearestMipFiltering"
     private const val FEAT_LOD_OFFSET = "forceTextureLodOffset"
+    private const val FEAT_PIPELINE_CACHE = "enablePipelineCache"
+    private const val FEAT_GPU_QUEUE = "asyncCommandBuffer"
 
     private val COMPAT_DOWNSCALE_IDS = arrayOf(
         "DOWNSCALE_80",
@@ -59,8 +61,13 @@ object Engine {
         if (c.sharp) list.add(FEAT_NEAREST)
         if (c.hard) list.add(FEAT_NEAREST_MIP)
         if (c.level in 1..4) list.add("$FEAT_LOD_OFFSET${c.level}")
+        if (c.prewarm) list.add(FEAT_PIPELINE_CACHE)
+        if (c.gpuQueue) list.add(FEAT_GPU_QUEUE)
         return list.joinToString(":")
     }
+
+    fun prewarmGame(pkg: String): String =
+        ShizukuShell.sh("cmd package compile -m speed-profile $pkg")
 
     private fun featureCmd(f: String): String =
         if (f.isEmpty()) {
@@ -365,12 +372,71 @@ object Engine {
         }
     }
 
+    fun applyDnd(ctx: Context, enable: Boolean) {
+        val st = Store(ctx)
+        if (!enable) {
+            restoreDnd(ctx)
+            return
+        }
+        if (st.dndOrig.isEmpty()) {
+            val cur = ShizukuShell.sh("settings get global zen_mode").trim()
+            st.dndOrig = if (cur.isEmpty() || cur == "null" || cur.startsWith("ERROR")) "0" else cur
+        }
+        ShizukuShell.sh("cmd notification set_dnd on")
+    }
+
+    fun restoreDnd(ctx: Context) {
+        val st = Store(ctx)
+        val orig = st.dndOrig
+        if (orig.isEmpty()) return
+        if (orig == "0") {
+            ShizukuShell.sh("cmd notification set_dnd off")
+        } else {
+            ShizukuShell.sh("settings put global zen_mode $orig")
+        }
+        st.dndOrig = ""
+    }
+
+    fun applyHoldBg(ctx: Context, enable: Boolean) {
+        val st = Store(ctx)
+        if (!enable) {
+            restoreHoldBg(ctx)
+            return
+        }
+        if (st.bgOrig.isEmpty()) {
+            val cur = ShizukuShell.sh("cmd device_config get activity_manager max_cached_processes").trim()
+            st.bgOrig = if (cur.isEmpty() || cur == "null" || cur.startsWith("ERROR")) "__EMPTY__" else cur
+        }
+        ShizukuShell.sh(
+            "am kill-all; cmd activity compact system; pm trim-caches 512M; " +
+                "cmd device_config put activity_manager max_cached_processes 4"
+        )
+    }
+
+    fun restoreHoldBg(ctx: Context) {
+        val st = Store(ctx)
+        val orig = st.bgOrig
+        if (orig.isEmpty()) return
+        if (orig == "__EMPTY__") {
+            ShizukuShell.sh("cmd device_config delete activity_manager max_cached_processes")
+        } else {
+            ShizukuShell.sh("cmd device_config put activity_manager max_cached_processes $orig")
+        }
+        st.bgOrig = ""
+    }
+
+    fun restoreSession(ctx: Context) {
+        restoreDnd(ctx)
+        restoreHoldBg(ctx)
+    }
+
     fun revertAll(ctx: Context, pkg: String) {
         val st = Store(ctx)
         reset(ctx)
         resetBurik(st.games + pkg)
         restoreBase(ctx)
         resetSensi(ctx)
+        restoreSession(ctx)
         st.resoPct = 100
     }
 

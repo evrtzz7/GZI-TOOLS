@@ -44,6 +44,8 @@ class GameSpaceActivity : Activity() {
     private lateinit var swSharp: Switch
     private lateinit var swHard: Switch
     private lateinit var swDrv: Switch
+    private lateinit var swPrewarm: Switch
+    private lateinit var swGpuQueue: Switch
     private lateinit var levelName: TextView
     private val chips = mutableListOf<TextView>()
     private var upd = false
@@ -247,6 +249,24 @@ class GameSpaceActivity : Activity() {
         cMini.add(miniRow)
         rightCol.add(cMini, t = 10)
 
+        rightCol.add(tx("SESSÃO", 11f, Pal.MUTED, true), t = 14)
+
+        val swDnd = styledSwitch(store.gameDnd(pkg)) { on ->
+            store.setGameDnd(pkg, on)
+        }
+        rightCol.add(
+            toggleCard("Não Perturbe", "Sem notificações atrapalhando durante a partida", swDnd),
+            t = 8
+        )
+
+        val swHoldBg = styledSwitch(store.gameHoldBg(pkg)) { on ->
+            store.setGameHoldBg(pkg, on)
+        }
+        rightCol.add(
+            toggleCard("Segurar Apps em Segundo Plano", "Impede outros apps de rodarem em fundo enquanto você joga", swHoldBg),
+            t = 8
+        )
+
         val sc = ScrollView(this).apply {
             isVerticalScrollBarEnabled = false
             addView(rightCol)
@@ -380,6 +400,36 @@ class GameSpaceActivity : Activity() {
         }
         rightCol.add(
             toggleCard("Driver ANGLE", "Forçar seleção do driver ANGLE para este jogo", swDrv),
+            t = 8
+        )
+
+        swPrewarm = styledSwitch { on ->
+            if (!upd) {
+                cfg = cfg.copy(prewarm = on)
+                renderTexture()
+            }
+        }
+        rightCol.add(
+            toggleCard(
+                "Menos Travadinhas",
+                "Prepara efeitos e shaders no carregamento (pode carregar um pouco mais lento)",
+                swPrewarm
+            ),
+            t = 8
+        )
+
+        swGpuQueue = styledSwitch { on ->
+            if (!upd) {
+                cfg = cfg.copy(gpuQueue = on)
+                renderTexture()
+            }
+        }
+        rightCol.add(
+            toggleCard(
+                "Fila de GPU Separada",
+                "Envia o trabalho da GPU por outra linha. Pode dar FPS se a CPU for o limite; se piorar, desligue",
+                swGpuQueue
+            ),
             t = 8
         )
 
@@ -682,6 +732,8 @@ class GameSpaceActivity : Activity() {
         swHard.isChecked = cfg.hard
         swEnable.isChecked = cfg.enabled
         swDrv.isChecked = cfg.drv
+        swPrewarm.isChecked = cfg.prewarm
+        swGpuQueue.isChecked = cfg.gpuQueue
         levelName.text = Engine.LEVELS[cfg.level]
 
         val pi = presetIndex()
@@ -735,6 +787,9 @@ class GameSpaceActivity : Activity() {
         store.save(pkg, cfg)
         Thread {
             val res = Engine.apply(this, pkg, cfg)
+            if (!res.startsWith("ERROR") && cfg.enabled && cfg.prewarm) {
+                Engine.prewarmGame(pkg)
+            }
             runOnUiThread {
                 if (res.startsWith("ERROR")) {
                     toast("Falha ao aplicar. Verifique se o Shizuku está ativo.")
@@ -749,7 +804,7 @@ class GameSpaceActivity : Activity() {
     }
 
     private fun resetAllTexture() {
-        cfg = cfg.copy(enabled = false, level = 0, sharp = false, hard = false)
+        cfg = cfg.copy(enabled = false, level = 0, sharp = false, hard = false, prewarm = false, gpuQueue = false)
         store.save(pkg, cfg)
         renderTexture()
         Thread {
@@ -829,16 +884,18 @@ class GameSpaceActivity : Activity() {
         rootFl.banner("Preparando $gameName...")
         val tex = store.cfg(pkg)
         val cmdCfg = GameCmdCfg(
-            enabled = store.burikOn(pkg),
+            enabled = store.burikOn(pkg) || (tex.enabled && tex.prewarm),
             downscalePct = store.gameDownscale(pkg),
             modeIdx = store.gameMode(pkg),
             fpsCap = store.gameFpsCap(pkg),
-            loadingBoost = store.gameLoadingBoost(pkg),
+            loadingBoost = store.gameLoadingBoost(pkg) || (tex.enabled && tex.prewarm),
             useAngle = store.gameUseAngle(pkg)
         )
         val useSensi = store.sensiOn
         val sx = store.sensiX
         val sy = store.sensiY
+        val useDnd = store.gameDnd(pkg)
+        val useHoldBg = store.gameHoldBg(pkg)
 
         try {
             val intent = Intent(this, OverlayService::class.java)
@@ -855,6 +912,12 @@ class GameSpaceActivity : Activity() {
             }
             if (useSensi) {
                 Engine.applySensi(this, sx, sy)
+            }
+            if (useDnd) {
+                Engine.applyDnd(this, true)
+            }
+            if (useHoldBg) {
+                Engine.applyHoldBg(this, true)
             }
             Engine.forceStop(pkg)
             try {

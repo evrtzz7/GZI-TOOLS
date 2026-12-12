@@ -159,6 +159,8 @@ class OverlayService : Service() {
 
     override fun onDestroy() {
         running = false
+        val appCtx = applicationContext
+        Thread { Engine.restoreSession(appCtx) }.start()
         try {
             handle?.let { wm.removeView(it) }
         } catch (_: Exception) {
