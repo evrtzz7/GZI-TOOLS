@@ -162,6 +162,36 @@ class Store(ctx: Context) {
         get() = p.getString("sess.bg.orig", "") ?: ""
         set(v) = p.edit().putString("sess.bg.orig", v).apply()
 
+    fun gameFixedPerf(pkg: String): Boolean = p.getBoolean("$pkg.fperf", false)
+
+    fun setGameFixedPerf(pkg: String, on: Boolean) {
+        p.edit().putBoolean("$pkg.fperf", on).apply()
+    }
+
+    fun gameAnimFast(pkg: String): Boolean = p.getBoolean("$pkg.anim", false)
+
+    fun setGameAnimFast(pkg: String, on: Boolean) {
+        p.edit().putBoolean("$pkg.anim", on).apply()
+    }
+
+    fun gameColorVivid(pkg: String): Boolean = p.getBoolean("$pkg.vivid", false)
+
+    fun setGameColorVivid(pkg: String, on: Boolean) {
+        p.edit().putBoolean("$pkg.vivid", on).apply()
+    }
+
+    var animOrig: String
+        get() = p.getString("sess.anim.orig", "") ?: ""
+        set(v) = p.edit().putString("sess.anim.orig", v).apply()
+
+    var fixedPerfActive: Boolean
+        get() = p.getBoolean("sess.fperf.active", false)
+        set(v) = p.edit().putBoolean("sess.fperf.active", v).apply()
+
+    var vividActive: Boolean
+        get() = p.getBoolean("sess.vivid.active", false)
+        set(v) = p.edit().putBoolean("sess.vivid.active", v).apply()
+
     fun cfg(pkg: String): TexCfg = TexCfg(
         enabled = p.getBoolean("$pkg.en", false),
         level = p.getInt("$pkg.lvl", 2),

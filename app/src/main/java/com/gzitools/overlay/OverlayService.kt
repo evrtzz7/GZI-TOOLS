@@ -97,6 +97,7 @@ class OverlayService : Service() {
     private lateinit var cpuTv: TextView
     private lateinit var cpuBar: ProgressBar
     private lateinit var sysTv: TextView
+    private lateinit var battTv: TextView
     private lateinit var audioValTv: TextView
     private lateinit var brightValTv: TextView
     private lateinit var resoTv: TextView
@@ -119,6 +120,8 @@ class OverlayService : Service() {
     private var fpsMiss = 0
     private var prevIdle = 0L
     private var prevTotal = 0L
+    private var startTempC: Float? = null
+    private var maxTempC: Float? = null
 
     private val hideNotice = Runnable {
         if (::notice.isInitialized) notice.visibility = View.GONE
@@ -446,6 +449,9 @@ class OverlayService : Service() {
 
         sysTv = tx("RAM --  ·  --°C", 9f, Pal.MUTED, true)
         center.add(sysTv, w = WRAP, h = WRAP, t = 3)
+
+        battTv = tx("INI --° · MAX --° · --mA", 8.5f, Pal.MUTED, false)
+        center.add(battTv, w = WRAP, h = WRAP, t = 2)
 
         rowA.add(center, w = WRAP, h = WRAP, l = 6, r = 6)
         rowA.add(View(this), w = 0, h = 1, weight = 1f)
@@ -1273,6 +1279,15 @@ class OverlayService : Service() {
         val note = if (layer.isEmpty()) "BUSCANDO" else "--"
         val freeRam = readFreeRamMb()
         val tempC = readBatteryTempC()
+        if (tempC != null) {
+            if (startTempC == null) startTempC = tempC
+            if (maxTempC == null || tempC > maxTempC!!) maxTempC = tempC
+        }
+        val bm = getSystemService(BATTERY_SERVICE) as BatteryManager
+        val curUa = bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW)
+        val curMa = if (curUa != Int.MIN_VALUE && curUa != 0) curUa / 1000 else null
+        val battIntent = registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        val voltMv = battIntent?.getIntExtra(BatteryManager.EXTRA_VOLTAGE, -1) ?: -1
 
         ui.post {
             gauge.fps = fps
@@ -1283,6 +1298,11 @@ class OverlayService : Service() {
             val ramTxt = if (freeRam != null) "RAM ${freeRam}MB" else "RAM --"
             val tmpTxt = if (tempC != null) String.format("%.1f°C", tempC) else "--°C"
             sysTv.text = "$ramTxt  ·  $tmpTxt"
+            val iniTxt = startTempC?.let { String.format("%.1f°", it) } ?: "--°"
+            val maxTxt = maxTempC?.let { String.format("%.1f°", it) } ?: "--°"
+            val maTxt = curMa?.let { "${it}mA" } ?: "--mA"
+            val mvTxt = if (voltMv > 0) " · ${voltMv}mV" else ""
+            battTv.text = "INI $iniTxt · MAX $maxTxt · $maTxt$mvTxt"
             if (store.miniHudOn) {
                 val fpsTxt = if (fps >= 0) "$fps FPS" else "-- FPS"
                 miniHud?.text = "$fpsTxt  ·  $tmpTxt  ·  $ramTxt"

@@ -267,6 +267,50 @@ class GameSpaceActivity : Activity() {
             t = 8
         )
 
+        val fixedOk = Build.VERSION.SDK_INT >= 31
+        val swFixedPerf = styledSwitch(store.gameFixedPerf(pkg)) { on ->
+            if (!fixedOk) {
+                toast("Modo Desempenho Fixo requer Android 12+")
+            } else {
+                store.setGameFixedPerf(pkg, on)
+            }
+        }
+        rightCol.add(
+            toggleCard(
+                "Modo Desempenho Fixo",
+                if (fixedOk) "Trava clocks da CPU/GPU para evitar quedas de FPS" else "Indisponível: requer Android 12+",
+                swFixedPerf
+            ).apply { alpha = if (fixedOk) 1f else 0.55f },
+            t = 8
+        )
+
+        val swAnimFast = styledSwitch(store.gameAnimFast(pkg)) { on ->
+            store.setGameAnimFast(pkg, on)
+        }
+        rightCol.add(
+            toggleCard("Animações Rápidas (0.5x)", "Acelera transições do sistema durante o jogo e restaura ao sair", swAnimFast),
+            t = 8
+        )
+
+        val swVivid = styledSwitch(store.gameColorVivid(pkg)) { on ->
+            store.setGameColorVivid(pkg, on)
+        }
+        rightCol.add(
+            toggleCard("Cores Vívidas (1.25x)", "Realça contraste e saturação na partida e restaura ao sair", swVivid),
+            t = 8
+        )
+
+        val cleanBtn = btn("LIMPAR RAM E CACHE AGORA", primary = false) {
+            Thread {
+                val mb = Engine.cleanRam(this)
+                runOnUiThread {
+                    if (mb > 0) toast("RAM limpa · ${mb}MB livres")
+                    else toast("Limpeza concluída")
+                }
+            }.start()
+        }
+        rightCol.add(cleanBtn, t = 10)
+
         val sc = ScrollView(this).apply {
             isVerticalScrollBarEnabled = false
             addView(rightCol)
@@ -896,6 +940,9 @@ class GameSpaceActivity : Activity() {
         val sy = store.sensiY
         val useDnd = store.gameDnd(pkg)
         val useHoldBg = store.gameHoldBg(pkg)
+        val useFixedPerf = store.gameFixedPerf(pkg)
+        val useAnimFast = store.gameAnimFast(pkg)
+        val useVivid = store.gameColorVivid(pkg)
 
         try {
             val intent = Intent(this, OverlayService::class.java)
@@ -918,6 +965,15 @@ class GameSpaceActivity : Activity() {
             }
             if (useHoldBg) {
                 Engine.applyHoldBg(this, true)
+            }
+            if (useFixedPerf) {
+                Engine.applyFixedPerf(this, true)
+            }
+            if (useAnimFast) {
+                Engine.applyAnimFast(this, true)
+            }
+            if (useVivid) {
+                Engine.applyColorVivid(this, true)
             }
             Engine.forceStop(pkg)
             try {

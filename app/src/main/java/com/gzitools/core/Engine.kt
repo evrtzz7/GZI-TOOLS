@@ -425,9 +425,84 @@ object Engine {
         st.bgOrig = ""
     }
 
+    fun applyFixedPerf(ctx: Context, enable: Boolean) {
+        if (Build.VERSION.SDK_INT < 31) return
+        val st = Store(ctx)
+        if (!enable) {
+            restoreFixedPerf(ctx)
+            return
+        }
+        ShizukuShell.sh("cmd power set-fixed-performance-mode-enabled true")
+        st.fixedPerfActive = true
+    }
+
+    fun restoreFixedPerf(ctx: Context) {
+        if (Build.VERSION.SDK_INT < 31) return
+        val st = Store(ctx)
+        if (!st.fixedPerfActive) return
+        ShizukuShell.sh("cmd power set-fixed-performance-mode-enabled false")
+        st.fixedPerfActive = false
+    }
+
+    fun applyAnimFast(ctx: Context, enable: Boolean) {
+        val st = Store(ctx)
+        if (!enable) {
+            restoreAnim(ctx)
+            return
+        }
+        if (st.animOrig.isEmpty()) {
+            val w = ShizukuShell.sh("settings get global window_animation_scale").trim().ifEmpty { "1.0" }
+            val t = ShizukuShell.sh("settings get global transition_animation_scale").trim().ifEmpty { "1.0" }
+            val a = ShizukuShell.sh("settings get global animator_duration_scale").trim().ifEmpty { "1.0" }
+            val clean = listOf(w, t, a).map { if (it == "null" || it.startsWith("ERROR")) "1.0" else it }
+            st.animOrig = clean.joinToString(",")
+        }
+        ShizukuShell.sh(
+            "settings put global window_animation_scale 0.5; " +
+                "settings put global transition_animation_scale 0.5; " +
+                "settings put global animator_duration_scale 0.5"
+        )
+    }
+
+    fun restoreAnim(ctx: Context) {
+        val st = Store(ctx)
+        val orig = st.animOrig
+        if (orig.isEmpty()) return
+        val parts = orig.split(",")
+        val w = parts.getOrNull(0) ?: "1.0"
+        val t = parts.getOrNull(1) ?: "1.0"
+        val a = parts.getOrNull(2) ?: "1.0"
+        ShizukuShell.sh(
+            "settings put global window_animation_scale $w; " +
+                "settings put global transition_animation_scale $t; " +
+                "settings put global animator_duration_scale $a"
+        )
+        st.animOrig = ""
+    }
+
+    fun applyColorVivid(ctx: Context, enable: Boolean) {
+        val st = Store(ctx)
+        if (!enable) {
+            restoreColorVivid(ctx)
+            return
+        }
+        ShizukuShell.sh("service call SurfaceFlinger 1022 f 1.25")
+        st.vividActive = true
+    }
+
+    fun restoreColorVivid(ctx: Context) {
+        val st = Store(ctx)
+        if (!st.vividActive) return
+        ShizukuShell.sh("service call SurfaceFlinger 1022 f 1.0")
+        st.vividActive = false
+    }
+
     fun restoreSession(ctx: Context) {
         restoreDnd(ctx)
         restoreHoldBg(ctx)
+        restoreAnim(ctx)
+        restoreFixedPerf(ctx)
+        restoreColorVivid(ctx)
     }
 
     fun revertAll(ctx: Context, pkg: String) {
