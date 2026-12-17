@@ -2,6 +2,8 @@ package com.gzitools.core
 
 import android.content.Context
 import android.hardware.display.DisplayManager
+import android.media.audiofx.BassBoost
+import android.media.audiofx.LoudnessEnhancer
 import android.os.Build
 import android.provider.Settings
 import java.util.Locale
@@ -39,6 +41,8 @@ object Engine {
     private const val FEAT_NEAREST = "forceNearestFiltering"
     private const val FEAT_NEAREST_MIP = "forceNearestMipFiltering"
     private const val FEAT_LOD_OFFSET = "forceTextureLodOffset"
+    private const val FEAT_PIPELINE_CACHE = "enablePipelineCache"
+    private const val FEAT_GPU_QUEUE = "asyncCommandBuffer"
 
     private val COMPAT_DOWNSCALE_IDS = arrayOf(
         "DOWNSCALE_80",
@@ -59,8 +63,13 @@ object Engine {
         if (c.sharp) list.add(FEAT_NEAREST)
         if (c.hard) list.add(FEAT_NEAREST_MIP)
         if (c.level in 1..4) list.add("$FEAT_LOD_OFFSET${c.level}")
+        if (c.prewarm) list.add(FEAT_PIPELINE_CACHE)
+        if (c.gpuQueue) list.add(FEAT_GPU_QUEUE)
         return list.joinToString(":")
     }
+
+    fun prewarmGame(pkg: String): String =
+        ShizukuShell.sh("cmd package compile -m speed-profile $pkg")
 
     private fun featureCmd(f: String): String =
         if (f.isEmpty()) {
@@ -155,13 +164,11 @@ object Engine {
 
         ShizukuShell.sh("cmd game reset $pkg")
 
-        // If standard mode without custom overrides, just set mode
         if (modeIdx == 1 && dsPct == 100 && fpsVal == 0 && !cfg.loadingBoost && !cfg.useAngle) {
             val out = ShizukuShell.sh("cmd game mode standard $pkg")
             return !bad(out)
         }
 
-        // Build full cmd game set command (Android 13-15+)
         val flags = mutableListOf<String>()
         if (modeArg != "custom") flags.add("--mode $modeArg")
         if (dsPct < 100) flags.add("--downscale $factorStr")
@@ -175,7 +182,6 @@ object Engine {
                 ShizukuShell.sh("cmd game mode $modeArg $pkg")
                 return true
             }
-            // Retry without Android 14/15 optional flags (--loading-boost / --use-angle)
             val coreFlags = mutableListOf<String>()
             if (dsPct < 100) coreFlags.add("--downscale $factorStr")
             if (fpsVal > 0) coreFlags.add("--fps $fpsVal")
@@ -198,7 +204,6 @@ object Engine {
             if (!bad(out)) return true
         }
 
-        // Fallback to am compat DOWNSCALE_* for Android 11/12
         if (dsPct < 100) {
             val compatId = when {
                 dsPct >= 75 -> "DOWNSCALE_80"
@@ -365,12 +370,214 @@ object Engine {
         }
     }
 
+    fun applyDnd(ctx: Context, enable: Boolean) {
+        val st = Store(ctx)
+        if (!enable) {
+            restoreDnd(ctx)
+            return
+        }
+        if (st.dndOrig.isEmpty()) {
+            val cur = ShizukuShell.sh("settings get global zen_mode").trim()
+            st.dndOrig = if (cur.isEmpty() || cur == "null" || cur.startsWith("ERROR")) "0" else cur
+        }
+        ShizukuShell.sh("cmd notification set_dnd on")
+    }
+
+    fun restoreDnd(ctx: Context) {
+        val st = Store(ctx)
+        val orig = st.dndOrig
+        if (orig.isEmpty()) return
+        if (orig == "0") {
+            ShizukuShell.sh("cmd notification set_dnd off")
+        } else {
+            ShizukuShell.sh("settings put global zen_mode $orig")
+        }
+        st.dndOrig = ""
+    }
+
+    fun applyHoldBg(ctx: Context, enable: Boolean) {
+        val st = Store(ctx)
+        if (!enable) {
+            restoreHoldBg(ctx)
+            return
+        }
+        if (st.bgOrig.isEmpty()) {
+            val cur = ShizukuShell.sh("cmd device_config get activity_manager max_cached_processes").trim()
+            st.bgOrig = if (cur.isEmpty() || cur == "null" || cur.startsWith("ERROR")) "__EMPTY__" else cur
+        }
+        ShizukuShell.sh(
+            "am kill-all; cmd activity compact system; pm trim-caches 512M; " +
+                "cmd device_config put activity_manager max_cached_processes 4"
+        )
+    }
+
+    fun restoreHoldBg(ctx: Context) {
+        val st = Store(ctx)
+        val orig = st.bgOrig
+        if (orig.isEmpty()) return
+        if (orig == "__EMPTY__") {
+            ShizukuShell.sh("cmd device_config delete activity_manager max_cached_processes")
+        } else {
+            ShizukuShell.sh("cmd device_config put activity_manager max_cached_processes $orig")
+        }
+        st.bgOrig = ""
+    }
+
+    fun applyFixedPerf(ctx: Context, enable: Boolean) {
+        if (Build.VERSION.SDK_INT < 31) return
+        val st = Store(ctx)
+        if (!enable) {
+            restoreFixedPerf(ctx)
+            return
+        }
+        ShizukuShell.sh("cmd power set-fixed-performance-mode-enabled true")
+        st.fixedPerfActive = true
+    }
+
+    fun restoreFixedPerf(ctx: Context) {
+        if (Build.VERSION.SDK_INT < 31) return
+        val st = Store(ctx)
+        if (!st.fixedPerfActive) return
+        ShizukuShell.sh("cmd power set-fixed-performance-mode-enabled false")
+        st.fixedPerfActive = false
+    }
+
+    fun applyAnimFast(ctx: Context, enable: Boolean) {
+        val st = Store(ctx)
+        if (!enable) {
+            restoreAnim(ctx)
+            return
+        }
+        if (st.animOrig.isEmpty()) {
+            val w = ShizukuShell.sh("settings get global window_animation_scale").trim().ifEmpty { "1.0" }
+            val t = ShizukuShell.sh("settings get global transition_animation_scale").trim().ifEmpty { "1.0" }
+            val a = ShizukuShell.sh("settings get global animator_duration_scale").trim().ifEmpty { "1.0" }
+            val clean = listOf(w, t, a).map { if (it == "null" || it.startsWith("ERROR")) "1.0" else it }
+            st.animOrig = clean.joinToString(",")
+        }
+        ShizukuShell.sh(
+            "settings put global window_animation_scale 0.5; " +
+                "settings put global transition_animation_scale 0.5; " +
+                "settings put global animator_duration_scale 0.5"
+        )
+    }
+
+    fun restoreAnim(ctx: Context) {
+        val st = Store(ctx)
+        val orig = st.animOrig
+        if (orig.isEmpty()) return
+        val parts = orig.split(",")
+        val w = parts.getOrNull(0) ?: "1.0"
+        val t = parts.getOrNull(1) ?: "1.0"
+        val a = parts.getOrNull(2) ?: "1.0"
+        ShizukuShell.sh(
+            "settings put global window_animation_scale $w; " +
+                "settings put global transition_animation_scale $t; " +
+                "settings put global animator_duration_scale $a"
+        )
+        st.animOrig = ""
+    }
+
+    fun applyColorVivid(ctx: Context, enable: Boolean) {
+        val st = Store(ctx)
+        if (!enable) {
+            restoreColorVivid(ctx)
+            return
+        }
+        ShizukuShell.sh("service call SurfaceFlinger 1022 f 1.25")
+        st.vividActive = true
+    }
+
+    fun restoreColorVivid(ctx: Context) {
+        val st = Store(ctx)
+        if (!st.vividActive) return
+        ShizukuShell.sh("service call SurfaceFlinger 1022 f 1.0")
+        st.vividActive = false
+    }
+
+    private var bassFx: BassBoost? = null
+    private var loudFx: LoudnessEnhancer? = null
+
+    fun applyGameSound(enable: Boolean) {
+        releaseGameSound()
+        if (!enable) return
+        try {
+            bassFx = BassBoost(0, 0).apply {
+                if (strengthSupported) setStrength(450.toShort())
+                enabled = true
+            }
+        } catch (_: Throwable) {
+        }
+        try {
+            loudFx = LoudnessEnhancer(0).apply {
+                setTargetGain(350)
+                enabled = true
+            }
+        } catch (_: Throwable) {
+        }
+    }
+
+    fun releaseGameSound() {
+        try { bassFx?.release() } catch (_: Throwable) {}
+        try { loudFx?.release() } catch (_: Throwable) {}
+        bassFx = null
+        loudFx = null
+    }
+
+    fun applyBatterySaver(ctx: Context, enable: Boolean) {
+        val st = Store(ctx)
+        if (!enable) {
+            restoreBatterySaver(ctx)
+            return
+        }
+        if (st.brightOrig.isEmpty()) {
+            val mode = ShizukuShell.sh("settings get system screen_brightness_mode").trim().ifEmpty { "1" }
+            val valB = ShizukuShell.sh("settings get system screen_brightness").trim().ifEmpty { "140" }
+            val m = if (mode == "null" || mode.startsWith("ERROR")) "1" else mode
+            val b = if (valB == "null" || valB.startsWith("ERROR")) "140" else valB
+            st.brightOrig = "$m,$b"
+        }
+        ShizukuShell.sh(
+            "settings put system screen_brightness_mode 0; " +
+                "settings put system screen_brightness 90; " +
+                "settings put system min_refresh_rate 60.0; " +
+                "settings put system peak_refresh_rate 60.0"
+        )
+    }
+
+    fun restoreBatterySaver(ctx: Context) {
+        val st = Store(ctx)
+        val orig = st.brightOrig
+        if (orig.isEmpty()) return
+        val parts = orig.split(",")
+        val m = parts.getOrNull(0) ?: "1"
+        val b = parts.getOrNull(1) ?: "140"
+        ShizukuShell.sh(
+            "settings put system screen_brightness_mode $m; " +
+                "settings put system screen_brightness $b; " +
+                "settings delete system min_refresh_rate; " +
+                "settings delete system peak_refresh_rate"
+        )
+        st.brightOrig = ""
+    }
+
+    fun restoreSession(ctx: Context) {
+        restoreDnd(ctx)
+        restoreHoldBg(ctx)
+        restoreAnim(ctx)
+        restoreFixedPerf(ctx)
+        restoreColorVivid(ctx)
+        restoreBatterySaver(ctx)
+        releaseGameSound()
+    }
+
     fun revertAll(ctx: Context, pkg: String) {
         val st = Store(ctx)
         reset(ctx)
         resetBurik(st.games + pkg)
         restoreBase(ctx)
         resetSensi(ctx)
+        restoreSession(ctx)
         st.resoPct = 100
     }
 
@@ -386,6 +593,70 @@ object Engine {
         } catch (_: Throwable) {
             -1L
         }
+    }
+
+    data class DisplayDims(val shortPx: Int, val longPx: Int, val dpi: Int)
+
+    fun readNativeDims(ctx: Context): DisplayDims {
+        val dm = android.util.DisplayMetrics()
+        val wm = ctx.getSystemService(Context.WINDOW_SERVICE) as android.view.WindowManager
+        @Suppress("DEPRECATION")
+        wm.defaultDisplay.getRealMetrics(dm)
+        var shortPx = minOf(dm.widthPixels, dm.heightPixels)
+        var longPx = maxOf(dm.widthPixels, dm.heightPixels)
+        var dpi = dm.densityDpi
+
+        val sizeOut = ShizukuShell.sh("wm size")
+        val mSize = Regex("Physical size:\\s*(\\d+)x(\\d+)").find(sizeOut)
+        if (mSize != null) {
+            val a = mSize.groupValues[1].toIntOrNull() ?: shortPx
+            val b = mSize.groupValues[2].toIntOrNull() ?: longPx
+            shortPx = minOf(a, b)
+            longPx = maxOf(a, b)
+        }
+        val dpiOut = ShizukuShell.sh("wm density")
+        val mDpi = Regex("Physical density:\\s*(\\d+)").find(dpiOut)
+        if (mDpi != null) {
+            dpi = mDpi.groupValues[1].toIntOrNull() ?: dpi
+        }
+        return DisplayDims(shortPx, longPx, dpi)
+    }
+
+    fun calcStretchDims(native: DisplayDims, multiplier: Float): Pair<Int, Int> {
+        val m = multiplier.coerceIn(1.00f, 1.65f)
+        if (m <= 1.01f) return native.shortPx to native.longPx
+        val newShort = (native.shortPx * m).toInt().coerceAtMost(native.longPx - 80)
+        return newShort to native.longPx
+    }
+
+    fun applyStretchResolution(ctx: Context, multiplier: Float): Boolean {
+        val native = readNativeDims(ctx)
+        val (w, h) = calcStretchDims(native, multiplier)
+        val newDpi = (native.dpi * (w.toFloat() / native.shortPx.toFloat())).toInt().coerceIn(160, 720)
+        val st = Store(ctx)
+        if (multiplier <= 1.01f) {
+            restoreStretchResolution(ctx)
+            return true
+        }
+        ShizukuShell.sh("wm size ${w}x${h}; wm density $newDpi")
+        st.stretchActive = true
+        st.stretchScale = multiplier
+        return true
+    }
+
+    fun applyStretchSharpness(ctx: Context, factor: Float) {
+        val f = factor.coerceIn(1.00f, 1.35f)
+        val formatted = String.format(java.util.Locale.US, "%.2f", f)
+        ShizukuShell.sh("service call SurfaceFlinger 1022 f $formatted")
+        Store(ctx).stretchSharp = f
+    }
+
+    fun restoreStretchResolution(ctx: Context) {
+        ShizukuShell.sh("wm size reset; wm density reset; service call SurfaceFlinger 1022 f 1.0")
+        val st = Store(ctx)
+        st.stretchActive = false
+        st.stretchScale = 1.00f
+        st.stretchSharp = 1.00f
     }
 
     fun launchFreeform(ctx: Context, pkg: String): Boolean {
@@ -409,5 +680,4 @@ object Engine {
                 "settings put global force_resizable_activities 0"
         )
     }
-
 }
