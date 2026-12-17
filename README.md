@@ -8,10 +8,6 @@
   Utilitário open source em Kotlin para Android voltado a ajustes gráficos, taxa de atualização, resolução/DPI, sensibilidade, mira flutuante e monitoramento de FPS/CPU em tempo real via <strong>Shizuku</strong>.
 </p>
 
-<p align="center">
-  <img src="prints/1.jpg" width="340" alt="Tela principal do GZI TOOLS">
-</p>
-
 ## Funcionalidades
 
 - **Biblioteca de Jogos**: adicione e gerencie jogos instalados com busca rápida, status dos ajustes ativos por jogo e lançamento direto.
