@@ -1,18 +1,15 @@
-```markdown
+<p align="center">
+  <img src="app/src/main/res/drawable-nodpi/logo.png" width="150" alt="Ícone GZI TOOLS">
+</p>
+
 <h1 align="center">GZI TOOLS (Open Source Edition)</h1>
 
 <p align="center">
   Utilitário open source em Kotlin para Android voltado a ajustes gráficos, taxa de atualização, resolução/DPI, sensibilidade, mira flutuante e monitoramento de FPS/CPU em tempo real via <strong>Shizuku</strong>.
 </p>
 
-## Preview do app
-
 <p align="center">
-  <img src="app/src/main/res/drawable-nodpi/ic_fg.png" width="120" alt="Ícone do app GZI TOOLS">
-</p>
-
-<p align="center">
-  <img src="prints/1.jpg" width="340" alt="Tela de ativação do GZI TOOLS">
+  <img src="prints/1.jpg" width="340" alt="Tela principal do GZI TOOLS">
 </p>
 
 ## Funcionalidades
@@ -47,4 +44,3 @@ Veja o script `build_apk.sh` na raiz do repositório.
 ## Licença
 
 Distribuído sob a licença **MIT**. Veja [LICENSE](LICENSE).
-```
