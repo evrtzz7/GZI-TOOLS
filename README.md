@@ -33,7 +33,6 @@
   - **Mira flutuante**: oito estilos vetoriais e imagens PNG, WebP, JPG ou JPEG. Ajusta tamanho, opacidade, cor e posição; imagens podem ficar em `assets/crosshair/` ou em `Android/data/com.gzitools/files/crosshair`.
   - **Resolução e DPI**: presets de 75% e 85%, valores manuais e restauração.
   - Atalho de limpeza de memória/cache e alça lateral que pode ficar à esquerda ou à direita.
-- **Tela Esticada (Beta)**: controle flutuante independente para escala de 1,00× a 1,65×, três modos de proporção, presets de 1,10×/1,25×/1,50× e nitidez ajustável. Oferece ações para restaurar a tela e encerrar o serviço.
 - **Reversão de ajustes**: o painel pode reverter os ajustes do jogo após cinco minutos fora dele; também há um comando para reverter os ajustes compatíveis nas configurações.
 
 ## Compatibilidade e requisitos
@@ -44,7 +43,7 @@
 
 | Recurso | Android mínimo | Observações |
 | --- | --- | --- |
-| Biblioteca, painel, mira, resolução/DPI, sensibilidade e Tela Esticada | Android 8 (API 26) | Requer permissões e acesso privilegiado; suporte a comandos pode variar por fabricante. |
+| Biblioteca, painel, mira, resolução/DPI e sensibilidade | Android 8 (API 26) | Requer permissões e acesso privilegiado; suporte a comandos pode variar por fabricante. |
 | Downscale & cmd game | Android 11 (API 30) | Os flags aceitos variam por versão; há fallback para alguns modos de downscale. |
 | Pixel Lab (ANGLE) | Android 15 (API 35) | Requer suporte do sistema à configuração de recursos ANGLE. |
 
@@ -52,7 +51,6 @@
 
 - Os ajustes usam comandos privilegiados do Android; a disponibilidade e o resultado variam conforme a versão do sistema, o fabricante e o jogo.
 - A **auto-reversão** vem ativada por padrão. Quando o painel detecta que o jogo está fora de primeiro plano por cinco minutos, tenta reverter os ajustes de jogo. O tempo pode ser configurado em **Ajustes**.
-- A **Tela Esticada** é um serviço separado que altera resolução, densidade e opções globais de compatibilidade. Use **RESTAURAR** no controle flutuante ou a ação da notificação para voltar ao padrão.
 - Resolução e DPI são ajustes globais e podem afetar outros apps. Use as opções de restauração antes de sair do jogo ou se a imagem ficar inadequada.
 - A limpeza de RAM/cache pode encerrar processos em segundo plano; não garante aumento de FPS.
 - O projeto não promete aumento universal de FPS. O resultado depende do aparelho, do jogo e das condições térmicas; este repositório não publica benchmarks padronizados.
