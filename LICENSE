@@ -1,21 +1,64 @@
-MIT License
+LICENÇA MIT (VERSÃO COMPLETA EM PORTUGUÊS)
+Projeto: GZI TOOLS (Open Source Edition)
+Copyright (c) 2026 evrtzz7
 
-Copyright (c) 2026 GZI TOOLS Contributors
+1. CONCESSÃO DE LICENÇA
+É concedida permissão, gratuitamente, a qualquer pessoa que obtenha uma cópia
+deste software e dos arquivos de documentação associados (doravante denominados
+o "Software"), para lidar com o Software sem restrições, incluindo, sem
+limitação, os direitos de usar, copiar, modificar, mesclar, publicar,
+distribuir, sublicenciar e/ou vender cópias do Software, e permitir que as
+pessoas a quem o Software é fornecido o façam, desde que sejam cumpridas as
+condições descritas abaixo.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+2. AVISO DE DIREITOS AUTORAIS E ATRIBUIÇÃO
+O aviso de direitos autorais acima (Copyright (c) 2026 evrtzz7) e este aviso de
+permissão devem ser incluídos em todas as cópias ou partes substanciais do
+Software, bem como em redistribuições modificadas, forks ou derivados. Caso o
+Software seja distribuído em formato compilado (como APK), recomenda-se manter
+os devidos créditos ao projeto original GZI TOOLS e ao autor na documentação ou
+na tela de informações do aplicativo.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+3. USO DE MODIFICAÇÕES E DERIVADOS
+Qualquer pessoa pode alterar o código-fonte, corrigir falhas, adicionar novos
+recursos ou adaptar o Software para uso pessoal ou comercial. No entanto,
+versões modificadas não devem se apresentar como distribuições oficiais do
+projeto original nem usar o nome do autor para endossar produtos derivados sem
+autorização prévia e expressa.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+4. RECURSO TÉCNICO E COMANDOS PRIVILEGIADOS NO ANDROID
+O Software pode interagir com recursos privilegiados do sistema operacional
+Android por meio do Shizuku (Depuração Sem Fio) ou de acesso root (`su`),
+incluindo alterações de resolução, densidade de tela (DPI), velocidade de
+ponteiro, modo de jogo (`cmd game`), driver gráfico ANGLE e encerramento de
+processos em segundo plano. O usuário reconhece que o comportamento desses
+comandos varia conforme o fabricante, a ROM, a versão do Android e o jogo
+executado, assumindo integral responsabilidade pelo uso, configuração e
+restauração dos parâmetros do próprio aparelho.
+
+5. ISENÇÃO DE GARANTIAS
+O SOFTWARE É FORNECIDO "NO ESTADO EM QUE SE ENCONTRA" ("AS IS"), SEM GARANTIA
+DE QUALQUER TIPO, EXPRESSA OU IMPLÍCITA, INCLUINDO, MAS NÃO SE LIMITANDO ÀS
+GARANTIAS DE COMERCIALIZAÇÃO, ADEQUAÇÃO A UM PROPÓSITO ESPECÍFICO, DESEMPENHO,
+GANHO DE FPS, ESTABILIDADE OU NÃO VIOLAÇÃO.
+
+6. LIMITAÇÃO DE RESPONSABILIDADE
+EM NENHUMA HIPÓTESE OS AUTORES OU DETENTORES DOS DIREITOS AUTORAIS SERÃO
+RESPONSÁVEIS POR QUALQUER RECLAMAÇÃO, DANO OU OUTRA RESPONSABILIDADE, SEJA EM
+AÇÃO DE CONTRATO, ATO ILÍCITO OU DE OUTRA FORMA, DECORRENTE DE, FORA DE OU EM
+CONEXÃO COM O SOFTWARE OU O USO OU OUTRAS NEGOCIAÇÕES NO SOFTWARE, INCLUINDO
+PERDA DE DADOS, INSTABILIDADE DO SISTEMA, MAU FUNCIONAMENTO TEMPORÁRIO,
+AQUECIMENTO, CONSUMO DE BATERIA OU RESTRIÇÕES/SUSPENSÕES APLICADAS POR
+TERCEIROS EM JOGOS E SERVIÇOS ONLINE.
+
+7. COMPONENTES DE TERCEIROS E MARCAS
+Quaisquer marcas registradas, nomes de jogos, ferramentas externas (como
+Android e Shizuku) ou bibliotecas de terceiros mencionadas ou utilizadas pelo
+Software pertencem aos seus respectivos proprietários e permanecem regidas por
+suas próprias licenças e termos de uso.
+
+8. DISPOSIÇÕES GERAIS
+Se qualquer cláusula desta licença for considerada inválida ou inexequível por
+lei aplicável, as demais cláusulas permanecerão em pleno vigor e efeito. O uso,
+cópia, modificação ou redistribuição do Software implica a aceitação integral
+dos termos aqui estabelecidos.
