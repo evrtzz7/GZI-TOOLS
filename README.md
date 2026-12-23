@@ -1,4 +1,8 @@
 <p align="center">
+  <img src="gzi_tools_banner.svg" alt="GZI TOOLS" width="100%" />
+</p>
+
+<p align="center">
   <img src="app/src/main/res/drawable-nodpi/logo.png" width="128" alt="GZI TOOLS" />
 </p>
 
