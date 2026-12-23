@@ -1,76 +1,105 @@
 <p align="center">
-  <img src="app/src/main/res/drawable-nodpi/logo.png" width="150" alt="Ícone GZI TOOLS">
+  <img src="app/src/main/res/drawable-nodpi/logo.png" width="128" alt="GZI TOOLS" />
 </p>
 
-<h1 align="center">GZI TOOLS (Open Source Edition)</h1>
-
-<p align="center">
-  Ferramentas open source para jogos no Android: ajustes gráficos por jogo, downscale, painel flutuante com FPS, mira e controles de resolução/DPI. Funciona com Shizuku via Depuração Sem Fio ou com root.
-</p>
+<h1 align="center">GZI TOOLS</h1>
 
 <p align="center">
-  <a href="https://github.com/evrtzz7/GZI-TOOLS/releases/latest"><strong>Baixar a versão mais recente (APK)</strong></a>
-  ·
-  <a href="https://shizuku.rikka.app/">Documentação do Shizuku</a>
+  <strong>Ajustes gráficos por jogo, downscale, mira flutuante e HUD de FPS no Android.</strong><br />
+  Leve, open source e compatível com Shizuku (Depuração Sem Fio) ou root.
 </p>
+
+<p align="center">
+  <img src="https://img.shields.io/github/v/release/evrtzz7/GZI-TOOLS?style=flat-square&color=7C5CFF&label=release" alt="Release" />
+  <img src="https://img.shields.io/github/downloads/evrtzz7/GZI-TOOLS/total?style=flat-square&color=22C55E&label=downloads" alt="Downloads" />
+  <img src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?style=flat-square&logo=android&logoColor=white" alt="Android 8.0+" />
+  <img src="https://img.shields.io/badge/Shizuku%20%7C%20Root-suportado-2563EB?style=flat-square" alt="Shizuku ou Root" />
+  <img src="https://img.shields.io/badge/licen%C3%A7a-MIT-64748B?style=flat-square" alt="Licença MIT" />
+</p>
+
+<p align="center">
+  <a href="https://github.com/evrtzz7/GZI-TOOLS/releases/latest"><strong>Baixar APK mais recente</strong></a>
+</p>
+
+<p align="center">
+  <a href="#instalação-rápida">Instalação</a> ·
+  <a href="#funcionalidades">Funcionalidades</a> ·
+  <a href="#compatibilidade">Compatibilidade</a> ·
+  <a href="#segurança-e-limitações">Segurança</a> ·
+  <a href="#compilação">Compilação</a> ·
+  <a href="#licença">Licença</a>
+</p>
+
+> [!NOTE]
+> Projeto independente e open source focado em controle prático por jogo. Não promete ganho universal de FPS: o resultado varia conforme o aparelho, a versão do Android, o jogo e as condições térmicas.
 
 ## Instalação rápida
 
 1. Baixe e instale o APK pela página de [Releases](https://github.com/evrtzz7/GZI-TOOLS/releases/latest).
-2. Para usar sem root, instale o [Shizuku](https://shizuku.rikka.app/download/), inicie-o usando Depuração Sem Fio e autorize o GZI TOOLS. Em aparelhos com root, o app também detecta o acesso `su`.
-3. Conceda as permissões do Android para **Modificar configurações do sistema** e **Sobrepor a outros apps**.
-4. Adicione um jogo à biblioteca, abra sua área de ajustes e escolha os recursos compatíveis com seu aparelho.
+2. **Sem root:** instale o [Shizuku](https://shizuku.rikka.app/download/), ative pela **Depuração Sem Fio** e autorize o GZI TOOLS. **Com root:** o app detecta o acesso `su` automaticamente.
+3. Conceda as permissões **Sobrepor a outros apps** (`SYSTEM_ALERT_WINDOW`) e **Modificar configurações do sistema** (`WRITE_SETTINGS`).
+4. Adicione um jogo na biblioteca, abra os ajustes e ative apenas os recursos suportados pelo seu aparelho.
 
 ## Funcionalidades
 
-- **Biblioteca de jogos**: adiciona jogos instalados por busca de nome ou pacote, mostra ajustes ativos, permite abrir e remover jogos e aceita até 12 jogos.
-- **Pixel Lab (Android 15+)**: configura filtro de textura ANGLE por jogo, com cinco níveis, preview interativo, presets e controles de filtragem, LOD e driver ANGLE.
-- **Downscale & cmd game (Android 11+)**: configura escala de 30% a 100%, modo de jogo (`Padrão`, `Desempenho`, `Bateria` ou `Personalizado`), limite de FPS (máximo da tela, sem limite, 60, 90 ou 120), boost de carregamento e opção ANGLE. Usa `cmd game` e tenta fallback de compatibilidade quando disponível.
-- **Toque e sensibilidade**: ajusta os eixos X/Y que controlam `pointer_speed`, pode aplicar ao iniciar o jogo e restaura o valor original.
-- **Painel flutuante em jogo**:
-  - Mostra FPS, uso de CPU, RAM disponível e temperatura da bateria; inclui um mini HUD compacto opcional.
-  - Ajusta volume de mídia, brilho manual/automático e taxa de atualização (60/90/120/144 Hz, quando suportada pela tela).
-  - **Mira flutuante**: oito estilos vetoriais e imagens PNG, WebP, JPG ou JPEG. Ajusta tamanho, opacidade, cor e posição; imagens podem ficar em `assets/crosshair/` ou em `Android/data/com.gzitools/files/crosshair`.
-  - **Resolução e DPI**: presets de 75% e 85%, valores manuais e restauração.
-  - Atalho de limpeza de memória/cache e alça lateral que pode ficar à esquerda ou à direita.
-- **Reversão de ajustes**: o painel pode reverter os ajustes do jogo após cinco minutos fora dele; também há um comando para reverter os ajustes compatíveis nas configurações.
+<details open>
+<summary><strong>Biblioteca e ajustes por jogo</strong></summary>
 
-## Compatibilidade e requisitos
+- **Biblioteca integrada:** busca jogos instalados por nome ou pacote, exibe ajustes ativos, abre/remove jogos e suporta até 12 títulos simultâneos.
+- **Downscale & `cmd game` (Android 11+):** escala de **30% a 100%**, modo de jogo (`Padrão`, `Desempenho`, `Bateria` ou `Personalizado`), limite de FPS (máximo da tela, sem limite, 60, 90 ou 120), boost de carregamento e opção ANGLE com fallback automático de compatibilidade.
+- **Pixel Lab (Android 15+):** configuração de filtro de textura ANGLE por jogo com 5 níveis, preview interativo, presets e controles de filtragem, LOD e driver ANGLE.
+- **Toque e sensibilidade:** controle dos eixos X/Y ligados a `pointer_speed`, aplicação automática ao abrir o jogo e restauração do valor original.
 
-- Android 8.0 ou superior (API 26+).
-- Acesso privilegiado por **Shizuku** (Depuração Sem Fio) ou **root**.
-- Permissões de sobreposição (`SYSTEM_ALERT_WINDOW`) e escrita de configurações (`WRITE_SETTINGS`).
+</details>
+
+<details>
+<summary><strong>Painel flutuante em jogo e mira</strong></summary>
+
+- **HUD em tempo real:** FPS, uso de CPU, RAM disponível e temperatura da bateria, com modo mini HUD compacto opcional.
+- **Controles rápidos:** volume de mídia, brilho manual/automático e taxa de atualização (60 / 90 / 120 / 144 Hz, quando suportada pela tela).
+- **Mira flutuante:** 8 estilos vetoriais e suporte a imagens `PNG`, `WebP`, `JPG` ou `JPEG` com ajuste de tamanho, opacidade, cor e posição (`assets/crosshair/` ou `Android/data/com.gzitools/files/crosshair`).
+- **Resolução e DPI:** presets de 75% e 85%, valores manuais e botão de restauração.
+- **Extras práticos:** atalho de limpeza de memória/cache e alça lateral posicionável à esquerda ou à direita.
+
+</details>
+
+<details>
+<summary><strong>Auto-reversão e restauração segura</strong></summary>
+
+- Ativada por padrão: após **5 minutos** fora do jogo em primeiro plano, o painel tenta reverter os ajustes aplicados (tempo configurável em **Ajustes**).
+- Opção dedicada para reverter manualmente todos os ajustes compatíveis diretamente nas configurações.
+
+</details>
+
+## Compatibilidade
 
 | Recurso | Android mínimo | Observações |
 | --- | --- | --- |
-| Biblioteca, painel, mira, resolução/DPI e sensibilidade | Android 8 (API 26) | Requer permissões e acesso privilegiado; suporte a comandos pode variar por fabricante. |
-| Downscale & cmd game | Android 11 (API 30) | Os flags aceitos variam por versão; há fallback para alguns modos de downscale. |
+| Biblioteca, painel, mira, resolução/DPI e sensibilidade | Android 8.0 (API 26) | Exige Shizuku ou root e permissões de sobreposição/sistema; comandos podem variar por fabricante. |
+| Downscale e `cmd game` | Android 11 (API 30) | Flags aceitas variam por versão; inclui fallback para alguns modos de escala. |
 | Pixel Lab (ANGLE) | Android 15 (API 35) | Requer suporte do sistema à configuração de recursos ANGLE. |
 
 ## Segurança e limitações
 
-- Os ajustes usam comandos privilegiados do Android; a disponibilidade e o resultado variam conforme a versão do sistema, o fabricante e o jogo.
-- A **auto-reversão** vem ativada por padrão. Quando o painel detecta que o jogo está fora de primeiro plano por cinco minutos, tenta reverter os ajustes de jogo. O tempo pode ser configurado em **Ajustes**.
-- Resolução e DPI são ajustes globais e podem afetar outros apps. Use as opções de restauração antes de sair do jogo ou se a imagem ficar inadequada.
-- A limpeza de RAM/cache pode encerrar processos em segundo plano; não garante aumento de FPS.
-- O projeto não promete aumento universal de FPS. O resultado depende do aparelho, do jogo e das condições térmicas; este repositório não publica benchmarks padronizados.
-
-## Problemas, sugestões e contribuições
-
-Abra uma [issue](https://github.com/evrtzz7/GZI-TOOLS/issues/new) para reportar um problema ou sugerir um recurso. Inclua, se possível, o modelo do aparelho, a versão do Android, a versão do GZI TOOLS, se usa Shizuku ou root, os passos para reproduzir e o resultado observado.
-
-Contribuições são bem-vindas por pull request. Consulte o código e a licença antes de redistribuir alterações.
+- Os ajustes utilizam comandos privilegiados do Android; o suporte real depende do fabricante, da ROM e do jogo.
+- **Resolução e DPI** afetam o sistema inteiro — restaure antes de fechar o jogo se o layout ficar inadequado.
+- A limpeza de RAM/cache pode encerrar aplicativos em segundo plano e não garante aumento de FPS.
+- Este repositório não publica benchmarks padronizados.
 
 ## Compilação
 
-### Via Android Studio / Gradle
+- **Android Studio / Gradle:** abra a raiz do projeto e execute `./gradlew assembleRelease` (ou `assembleDebug`).
+- **Linha de comando (Termux / Linux):** com `aapt2`, `kotlinc`, `d8` e `apksigner`, utilize o script `build_apk.sh` na raiz do repositório.
 
-Abra a pasta raiz do projeto no Android Studio e execute `./gradlew assembleRelease` (ou `assembleDebug`).
+## Contribuições e suporte
 
-### Via linha de comando
+Encontrou um bug ou tem uma sugestão? Abra uma [issue](https://github.com/evrtzz7/GZI-TOOLS/issues/new) informando:
+- modelo do aparelho e versão do Android;
+- versão do GZI TOOLS e modo de uso (Shizuku ou root);
+- passos para reproduzir e resultado observado.
 
-Em Termux ou Linux com `aapt2`, `kotlinc`, `d8` e `apksigner`, veja o script `build_apk.sh` na raiz do repositório.
+Pull requests são bem-vindos.
 
 ## Licença
 
-Distribuído sob a licença **MIT**. Veja [LICENSE](LICENSE).
+Distribuído sob a licença **MIT**. Consulte o arquivo [LICENSE](LICENSE).
