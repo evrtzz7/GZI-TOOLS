@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="gzi_tools_banner.jpg" alt="GZI TOOLS" width="100%" />
+  <img src="gzi_tools_banner_animado.svg" alt="GZI TOOLS" width="100%" />
 </p>
 
 <p align="center">
