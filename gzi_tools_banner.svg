@@ -1,142 +1,84 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" width="1200" height="360" role="img" aria-label="GZI TOOLS — Open Source Edition">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 320" width="1280" height="320" role="img" aria-label="GZI TOOLS — Open Source Edition">
   <defs>
     <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#07080E" />
-      <stop offset="50%" stop-color="#0D101B" />
-      <stop offset="100%" stop-color="#090A12" />
+      <stop offset="0%" stop-color="#0A0E0B" />
+      <stop offset="100%" stop-color="#0E1510" />
     </linearGradient>
 
-    <radialGradient id="glowViolet" cx="20%" cy="50%" r="42%">
-      <stop offset="0%" stop-color="#7C5CFF" stop-opacity="0.30" />
-      <stop offset="55%" stop-color="#7C5CFF" stop-opacity="0.06" />
-      <stop offset="100%" stop-color="#7C5CFF" stop-opacity="0" />
-    </radialGradient>
-
-    <radialGradient id="glowCyan" cx="84%" cy="32%" r="38%">
-      <stop offset="0%" stop-color="#00D4FF" stop-opacity="0.18" />
-      <stop offset="60%" stop-color="#00D4FF" stop-opacity="0.03" />
-      <stop offset="100%" stop-color="#00D4FF" stop-opacity="0" />
-    </radialGradient>
-
-    <linearGradient id="borderGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#7C5CFF" stop-opacity="0.45" />
-      <stop offset="50%" stop-color="#2A314A" stop-opacity="0.55" />
-      <stop offset="100%" stop-color="#00D4FF" stop-opacity="0.35" />
+    <linearGradient id="greenAccent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#16A34A" />
+      <stop offset="100%" stop-color="#4ADE80" />
     </linearGradient>
 
-    <linearGradient id="accentGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#9B7CFF" />
-      <stop offset="55%" stop-color="#7C5CFF" />
-      <stop offset="100%" stop-color="#00D4FF" />
-    </linearGradient>
-
-    <linearGradient id="cardBg" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#141828" stop-opacity="0.92" />
-      <stop offset="100%" stop-color="#101422" stop-opacity="0.82" />
-    </linearGradient>
-
-    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
-      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#1E2538" stroke-width="0.7" stroke-opacity="0.42" />
-    </pattern>
-
-    <clipPath id="roundClip">
-      <rect x="16" y="16" width="1168" height="328" rx="28" ry="28" />
+    <clipPath id="frame">
+      <rect x="0" y="0" width="1280" height="320" rx="18" ry="18" />
     </clipPath>
   </defs>
 
-  <g clip-path="url(#roundClip)">
-    <!-- Base & Subtle Grid -->
-    <rect x="16" y="16" width="1168" height="328" fill="url(#bg)" />
-    <rect x="16" y="16" width="1168" height="328" fill="url(#grid)" />
+  <g clip-path="url(#frame)">
+    <!-- Solid matte dark carbon-green background -->
+    <rect width="1280" height="320" fill="url(#bg)" />
 
-    <!-- Ambient Glows -->
-    <rect x="16" y="16" width="1168" height="328" fill="url(#glowViolet)" />
-    <rect x="16" y="16" width="1168" height="328" fill="url(#glowCyan)" />
+    <!-- Subtle top emerald hairline -->
+    <rect x="0" y="0" width="1280" height="4" fill="url(#greenAccent)" />
 
-    <!-- Subtle top-right diagonal HUD lines -->
-    <g stroke="#242C44" stroke-width="1" opacity="0.5">
-      <line x1="880" y1="16" x2="1184" y2="210" />
-      <line x1="930" y1="16" x2="1184" y2="178" />
-      <line x1="980" y1="16" x2="1184" y2="146" />
+    <!-- Architectural right-side geometric stripes (subtle, flat, no glow) -->
+    <g fill="#22C55E">
+      <polygon points="970,320 1130,0 1190,0 1030,320" opacity="0.06" />
+      <polygon points="1065,320 1225,0 1265,0 1105,320" opacity="0.11" />
+      <polygon points="1145,320 1280,50 1280,145 1192,320" opacity="0.16" />
     </g>
 
-    <!-- Left Precision Gaming Emblem (Reticle + Radar + Core) -->
-    <g transform="translate(225, 180)">
-      <!-- Outer dashed tactical ring -->
-      <circle cx="0" cy="0" r="108" fill="none" stroke="#2C3552" stroke-width="1.4" stroke-dasharray="6 9" />
-      <circle cx="0" cy="0" r="90" fill="#0B0E18" fill-opacity="0.88" stroke="url(#accentGrad)" stroke-width="2.6" />
-      <circle cx="0" cy="0" r="70" fill="none" stroke="#242B42" stroke-width="1.2" />
+    <!-- Subtle fine horizontal baseline rule above footer -->
+    <line x1="72" y1="242" x2="1208" y2="242" stroke="#1E2B22" stroke-width="1" />
 
-      <!-- Cardinal precision reticle ticks -->
-      <g stroke="#E6E9F5" stroke-width="3.2" stroke-linecap="round">
-        <line x1="0" y1="-98" x2="0" y2="-76" />
-        <line x1="0" y1="76" x2="0" y2="98" />
-        <line x1="-98" y1="0" x2="-76" y2="0" />
-        <line x1="76" y1="0" x2="98" y2="0" />
+    <!-- Left minimal geometric mark: rounded frame with precision corner brackets & center dot -->
+    <g transform="translate(72, 76)">
+      <rect x="0" y="0" width="124" height="124" rx="22" fill="#101812" stroke="#22C55E" stroke-width="2" />
+      <!-- Precision corner brackets -->
+      <g stroke="#4ADE80" stroke-width="3.5" stroke-linecap="square" fill="none">
+        <path d="M 28 46 L 28 28 L 46 28" />
+        <path d="M 78 28 L 96 28 L 96 46" />
+        <path d="M 28 78 L 28 96 L 46 96" />
+        <path d="M 78 96 L 96 96 L 96 78" />
       </g>
-
-      <!-- Corner calibration ticks -->
-      <g stroke="#7C5CFF" stroke-width="1.8" stroke-linecap="round" opacity="0.85">
-        <line x1="-58" y1="-58" x2="-47" y2="-47" />
-        <line x1="58" y1="-58" x2="47" y2="-47" />
-        <line x1="-58" y1="58" x2="-47" y2="47" />
-        <line x1="58" y1="58" x2="47" y2="47" />
+      <!-- Minimalist reticle center -->
+      <g stroke="#E5F3EA" stroke-width="3" stroke-linecap="round">
+        <line x1="44" y1="62" x2="54" y2="62" />
+        <line x1="70" y1="62" x2="80" y2="62" />
+        <line x1="62" y1="44" x2="62" y2="54" />
+        <line x1="62" y1="70" x2="62" y2="80" />
       </g>
-
-      <!-- Inner glowing core hexagon -->
-      <polygon points="0,-38 33,-19 33,19 0,38 -33,19 -33,-19" fill="#14182B" stroke="url(#accentGrad)" stroke-width="2.5" />
-      <!-- Precision crosshair inside core -->
-      <g stroke="#F5F7FF" stroke-width="2.4" stroke-linecap="round">
-        <line x1="-18" y1="0" x2="-7" y2="0" />
-        <line x1="7" y1="0" x2="18" y2="0" />
-        <line x1="0" y1="-18" x2="0" y2="-7" />
-        <line x1="0" y1="7" x2="0" y2="18" />
-      </g>
-      <circle cx="0" cy="0" r="3.8" fill="#00D4FF" />
-
-      <!-- Compact degree markers -->
-      <text x="0" y="-116" text-anchor="middle" fill="#6F7A99" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="600" letter-spacing="1.5">ANGLE</text>
-      <text x="0" y="128" text-anchor="middle" fill="#6F7A99" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="600" letter-spacing="1.5">FPS HUD</text>
+      <circle cx="62" cy="62" r="4.5" fill="#22C55E" />
     </g>
 
-    <!-- Right Content Block -->
-    <g transform="translate(390, 92)">
-      <!-- Eyebrow badge -->
-      <rect x="0" y="0" width="166" height="28" rx="14" fill="#1B2136" stroke="#7C5CFF" stroke-opacity="0.55" stroke-width="1" />
-      <circle cx="16" cy="14" r="4" fill="#22C55E" />
-      <text x="29" y="18.5" fill="#C4B5FD" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="11.5" font-weight="700" letter-spacing="1.2">OPEN SOURCE · MIT</text>
+    <!-- Main typography block -->
+    <g transform="translate(232, 82)">
+      <text x="2" y="18" fill="#4ADE80" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="600" letter-spacing="2.4">OPEN SOURCE EDITION</text>
 
-      <!-- Main Title -->
-      <text x="0" y="88" fill="#F8FAFF" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="66" font-weight="800" letter-spacing="-1.2">GZI <tspan fill="url(#accentGrad)">TOOLS</tspan></text>
+      <text x="0" y="88" fill="#F2F7F4" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="72" font-weight="800" letter-spacing="-1.8">GZI <tspan fill="#22C55E">TOOLS</tspan></text>
 
-      <!-- Subtitle -->
-      <text x="2" y="122" fill="#9AA4C0" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="19" font-weight="400">Ajustes gráficos por jogo, downscale, mira flutuante e HUD de FPS no Android.</text>
-
-      <!-- Sleek Floating Feature Strip Card -->
-      <rect x="0" y="146" width="710" height="62" rx="16" fill="url(#cardBg)" stroke="#28304A" stroke-width="1.2" />
-
-      <!-- Icon badge inside card -->
-      <rect x="16" y="160" width="34" height="34" rx="10" fill="#7C5CFF" fill-opacity="0.18" stroke="#7C5CFF" stroke-opacity="0.5" stroke-width="1" />
-      <path d="M33 168 L41 177 L33 186 L25 177 Z" fill="none" stroke="#C4B5FD" stroke-width="2" />
-      <circle cx="33" cy="177" r="2.2" fill="#00D4FF" />
-
-      <!-- Feature text inside card -->
-      <text x="64" y="174" fill="#F1F5FF" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="14.5" font-weight="700">Shizuku · Root · Android 8.0+</text>
-      <text x="64" y="193" fill="#8B96B3" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="12.5" font-weight="400">Pixel Lab (ANGLE)  ·  cmd game  ·  Resolução e DPI  ·  Auto-reversão</text>
-
-      <!-- Miniature telemetry bars on right edge of card -->
-      <g transform="translate(612, 163)">
-        <rect x="0"  y="16" width="6" height="14" rx="3" fill="#2A324C" />
-        <rect x="11" y="10" width="6" height="20" rx="3" fill="#7C5CFF" />
-        <rect x="22" y="14" width="6" height="16" rx="3" fill="#7C5CFF" fill-opacity="0.75" />
-        <rect x="33" y="4"  width="6" height="26" rx="3" fill="#00D4FF" />
-        <rect x="44" y="8"  width="6" height="22" rx="3" fill="#22C55E" />
-        <rect x="55" y="12" width="6" height="18" rx="3" fill="#9B7CFF" />
-        <rect x="66" y="6"  width="6" height="24" rx="3" fill="#00D4FF" fill-opacity="0.85" />
-      </g>
+      <text x="2" y="126" fill="#94A89B" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="20" font-weight="400">Ajustes gráficos, downscale, mira flutuante e painel FPS para Android.</text>
     </g>
+
+    <!-- Clean bottom metadata row -->
+    <g transform="translate(72, 282)" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13.5" font-weight="600" letter-spacing="0.8">
+      <circle cx="5" cy="-4.5" r="4" fill="#22C55E" />
+      <text x="20" y="0" fill="#D5E6DA">SHIZUKU / ROOT</text>
+
+      <text x="176" y="0" fill="#35523E">/</text>
+      <text x="204" y="0" fill="#A9C0B0">ANDROID 8.0+</text>
+
+      <text x="352" y="0" fill="#35523E">/</text>
+      <text x="380" y="0" fill="#A9C0B0">PIXEL LAB (ANGLE)</text>
+
+      <text x="574" y="0" fill="#35523E">/</text>
+      <text x="602" y="0" fill="#A9C0B0">CMD GAME</text>
+
+      <text x="1136" y="0" text-anchor="end" fill="#4ADE80">MIT LICENSE</text>
+    </g>
+
+    <!-- Crisp outer 1px border -->
+    <rect x="0.5" y="0.5" width="1279" height="319" rx="18" ry="18" fill="none" stroke="#1E2F23" stroke-width="1" />
   </g>
-
-  <!-- Crisp Outer Rounded Border -->
-  <rect x="16" y="16" width="1168" height="328" rx="28" ry="28" fill="none" stroke="url(#borderGrad)" stroke-width="1.6" />
 </svg>
